@@ -32,8 +32,8 @@
     <!-- XP Bar -->
     <g transform="translate(0, 42)">
       <rect x="0" y="0" width="445" height="5" rx="2.5" fill="#21262d" />
-      <rect x="0" y="0" width="369.34999999999997" height="5" rx="2.5" fill="#58a6ff" />
-      <text x="445" y="-5" class="xp-text">XP 83%</text>
+      <rect x="0" y="0" width="356" height="5" rx="2.5" fill="#58a6ff" />
+      <text x="445" y="-5" class="xp-text">XP 80%</text>
     </g>
   </g>
 
@@ -42,10 +42,10 @@
     
       <g transform="translate(0, 0)">
         <text x="0" y="0" class="stat-label" fill="#f85149">STR</text>
-        <text x="80" y="0" class="stat-val">89</text>
+        <text x="80" y="0" class="stat-val">88</text>
         <!-- Mini Bar -->
         <rect x="0" y="7" width="80" height="4" rx="2" fill="#21262d" />
-        <rect x="0" y="7" width="71.91919191919192" height="4" rx="2" fill="#f85149" />
+        <rect x="0" y="7" width="71.11111111111111" height="4" rx="2" fill="#f85149" />
       </g>
       <g transform="translate(90, 0)">
         <text x="0" y="0" class="stat-label" fill="#58a6ff">INT</text>

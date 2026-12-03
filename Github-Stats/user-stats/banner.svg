@@ -73,7 +73,7 @@
   <g transform="translate(32, 60)">
     <!-- RPG Class Pill -->
     <rect x="0" y="0" width="auto" height="20" rx="4" fill="#58a6ff1a" />
-    <text x="0" y="13" class="role-badge">⚔️ LVL 22 • Async Warlock</text>
+    <text x="0" y="13" class="role-badge">⚔️ LVL 23 • Async Warlock</text>
 
     <!-- Main Heading -->
     <text x="0" y="46" class="title-text">Hi, I'm Rishiraj Debnath 👋</text>
@@ -103,7 +103,7 @@
       <rect x="0" y="0" width="248" height="42" rx="10" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
       <text x="14" y="26" font-size="16">🔥</text>
       <text x="42" y="18" class="stat-chip-title">CURRENT STREAK</text>
-      <text x="42" y="34" class="stat-chip-val">39 Days</text>
+      <text x="42" y="34" class="stat-chip-val">41 Days</text>
       <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#8b949e">Max: 44d</text>
     </g>
 
@@ -112,7 +112,7 @@
       <rect x="0" y="0" width="248" height="42" rx="10" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
       <text x="14" y="26" font-size="16">⚡</text>
       <text x="42" y="18" class="stat-chip-title">TOTAL COMMITS</text>
-      <text x="42" y="34" class="stat-chip-val">1,455</text>
+      <text x="42" y="34" class="stat-chip-val">1,463</text>
       <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#10b981">Rank: S+</text>
     </g>
 
@@ -121,7 +121,7 @@
       <rect x="0" y="0" width="248" height="42" rx="10" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
       <text x="14" y="26" font-size="16">💎</text>
       <text x="42" y="18" class="stat-chip-title">ESTIMATED ASSET EQUITY</text>
-      <text x="42" y="34" class="stat-chip-val" fill="#10b981">$68,150</text>
+      <text x="42" y="34" class="stat-chip-val" fill="#10b981">$68,800</text>
       <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#58a6ff">14 ⭐</text>
     </g>
   </g>

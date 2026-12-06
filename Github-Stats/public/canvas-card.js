@@ -259,6 +259,11 @@ function drawKpiBox(ctx, value, label, x, y, w, h, theme) {
   ctx.fillText(label, x + 16, y + h - 28);
 }
 
+function getSiteBrandLabel() {
+  const host = typeof window !== 'undefined' && window.location?.host ? window.location.host : '';
+  return host ? `${host}/wrapped` : 'Wrapped ’26';
+}
+
 function getInitials(profile) {
   const name = (profile.name || profile.login || 'GH').trim();
   const parts = name.split(/\s+/);
@@ -409,10 +414,10 @@ export async function renderSocialCard(canvas, data, options = {}) {
     drawSubjectRows(ctx, data.reportCard.subjects, rightX + 20, pad + 170, rightW - 40, 58, theme);
 
     ctx.fillStyle = theme.muted;
-    ctx.font = '500 13px "IBM Plex Sans", sans-serif';
+    ctx.font = '500 13px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(
-      data.isSample ? 'Sample 2026 Report' : `Generated Dec ${data.year}`,
+      getSiteBrandLabel(),
       spec.width - pad,
       spec.height - pad + 4,
     );
@@ -515,7 +520,15 @@ export async function renderSocialCard(canvas, data, options = {}) {
     drawSubjectRows(ctx, data.reportCard.subjects.slice(3, 6), pad + 54 + colW, curY + 24, colW, 76, theme);
 
     // Languages footer
-    drawLanguageBar(ctx, data.languages.languages, pad, spec.height - pad - 48, innerW, theme);
+    drawLanguageBar(ctx, data.languages.languages, pad, spec.height - pad - 68, innerW, theme);
+
+    ctx.fillStyle = theme.muted;
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Wrapped ’${String(data.year).slice(-2)}`, pad, spec.height - pad - 14);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(getSiteBrandLabel(), spec.width - pad, spec.height - pad - 14);
     return;
   }
 
@@ -636,6 +649,6 @@ export async function renderSocialCard(canvas, data, options = {}) {
   ctx.fillText(`github.com/${data.profile.login}`, pad, spec.height - pad - 24);
 
   ctx.textAlign = 'right';
-  ctx.font = '500 16px "IBM Plex Sans", sans-serif';
-  ctx.fillText(`Wrapped ’26 · ${data.isSample ? 'Sample' : 'Verified Public Data'}`, spec.width - pad, spec.height - pad - 24);
+  ctx.font = '500 17px "JetBrains Mono", monospace';
+  ctx.fillText(getSiteBrandLabel(), spec.width - pad, spec.height - pad - 24);
 }

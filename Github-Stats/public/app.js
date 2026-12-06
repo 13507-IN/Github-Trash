@@ -101,6 +101,7 @@ const els = {
   toggleTagline: document.getElementById('toggleTagline'),
 
   downloadPngBtn: document.getElementById('downloadPngBtn'),
+  nativeShareBtn: document.getElementById('nativeShareBtn'),
   copyImageBtn: document.getElementById('copyImageBtn'),
   copyTextBtn: document.getElementById('copyTextBtn'),
   shareXBtn: document.getElementById('shareXBtn'),
@@ -879,6 +880,24 @@ async function loadUser(username, { tab = null } = {}) {
   }
 }
 
+function getWrappedHomeUrl() {
+  return `${window.location.origin}/wrapped`;
+}
+
+function getWrappedShareUrl() {
+  const base = getWrappedHomeUrl();
+  if (!state.data) return base;
+  const userSlug = state.data.isSample
+    ? `demo-${state.data.profile.login.split('-')[0]}`
+    : state.data.profile.login;
+  return `${base}/?user=${encodeURIComponent(userSlug)}`;
+}
+
+function getCardFilename() {
+  if (!state.data) return 'github-wrapped-2026.png';
+  return `github-wrapped-${state.data.year}-${state.data.profile.login}-${state.cardOptions.format}.png`;
+}
+
 function buildSharePostText() {
   const d = state.data;
   if (!d) return '';
@@ -888,7 +907,8 @@ function buildSharePostText() {
     `• ${d.calendar.totalContributions.toLocaleString('en-US')} contributions across ${d.calendar.activeDays} days`,
     `• ${d.calendar.longestStreak.length}-day longest streak (peak month: ${d.calendar.busiestMonth.label})`,
     `• Top language: ${topLang} · Archetype: ${d.archetype.title}`,
-    `github.com/${d.profile.login}`,
+    `Card: ${getWrappedShareUrl()}`,
+    `Create yours: ${getWrappedHomeUrl()}`,
   ].join('\n');
 }
 
@@ -897,7 +917,7 @@ function setShareFeedback(message) {
   window.clearTimeout(setShareFeedback._timer);
   setShareFeedback._timer = window.setTimeout(() => {
     els.shareFeedback.textContent = '';
-  }, 4000);
+  }, 6000);
 }
 
 function canvasToPngBlob(canvas) {
@@ -907,6 +927,47 @@ function canvasToPngBlob(canvas) {
       else reject(new Error('Could not export PNG blob.'));
     }, 'image/png');
   });
+}
+
+function triggerPngDownload(blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = getCardFilename();
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function copyCardImageForShare({ skipRefresh = false } = {}) {
+  if (!state.data) return { copied: false, downloaded: false };
+  if (!skipRefresh || els.reportCanvas.width === 0) {
+    await refreshSocialCard();
+  }
+  const blob = await canvasToPngBlob(els.reportCanvas);
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return { copied: true, downloaded: false, blob };
+    } catch {
+      // Fall back to downloading the PNG below
+    }
+  }
+  triggerPngDownload(blob);
+  return { copied: false, downloaded: true, blob };
+}
+
+function supportsNativeFileShare() {
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+    return false;
+  }
+  try {
+    const probe = new File([''], 'card.png', { type: 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
 }
 
 function bindEvents() {
@@ -1022,66 +1083,98 @@ function bindEvents() {
     try {
       await refreshSocialCard();
       const blob = await canvasToPngBlob(els.reportCanvas);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `github-wrapped-${state.data.year}-${state.data.profile.login}-${state.cardOptions.format}.png`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      triggerPngDownload(blob);
       setShareFeedback('Downloaded high-resolution PNG card.');
     } catch {
       setShareFeedback('PNG export failed in this browser.');
     }
   });
 
+  els.nativeShareBtn.addEventListener('click', async () => {
+    if (!state.data) return;
+    try {
+      if (els.reportCanvas.width === 0) await refreshSocialCard();
+      const blob = await canvasToPngBlob(els.reportCanvas);
+      const file = new File([blob], getCardFilename(), { type: 'image/png' });
+      await navigator.share({
+        title: `${state.data.profile.name || state.data.profile.login} — ${state.data.year} GitHub Wrapped`,
+        text: buildSharePostText(),
+        url: getWrappedShareUrl(),
+        files: [file],
+      });
+      setShareFeedback('Shared card image and wrapped link.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setShareFeedback('System share unavailable here — use Share on X / LinkedIn or Download PNG.');
+      }
+    }
+  });
+
   els.copyImageBtn.addEventListener('click', async () => {
     if (!state.data) return;
     try {
-      await refreshSocialCard();
-      const blob = await canvasToPngBlob(els.reportCanvas);
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      const result = await copyCardImageForShare({ skipRefresh: false });
+      if (result.copied) {
         setShareFeedback('Card image copied to clipboard. Paste straight into X, LinkedIn, or Slack.');
       } else {
-        setShareFeedback('Image clipboard not supported here—use Download PNG instead.');
+        setShareFeedback('Clipboard blocked — downloaded PNG card instead.');
       }
     } catch {
-      setShareFeedback('Clipboard permission blocked—use Download PNG instead.');
+      setShareFeedback('Could not export PNG card.');
     }
   });
 
   els.copyTextBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(buildSharePostText());
-      setShareFeedback('Post caption copied to clipboard.');
+      setShareFeedback('Post caption + /wrapped link copied to clipboard.');
     } catch {
       setShareFeedback('Could not copy text to clipboard.');
     }
   });
 
-  els.shareXBtn.addEventListener('click', () => {
+  els.shareXBtn.addEventListener('click', async () => {
+    if (!state.data) return;
     const text = buildSharePostText();
+    let prep = { copied: false, downloaded: false };
+    try {
+      prep = await copyCardImageForShare({ skipRefresh: els.reportCanvas.width > 0 });
+    } catch {
+      // Proceed to open composer even if image preparation failed
+    }
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
-    setShareFeedback('Opened X post composer (attach your downloaded PNG card!).');
+    setShareFeedback(
+      prep.copied
+        ? 'Opened X with your /wrapped link and copied the PNG card — press Ctrl+V (Cmd+V) in X to attach it.'
+        : 'Opened X with your /wrapped link and downloaded the PNG card — drag or attach it to your post.',
+    );
   });
 
   els.shareLinkedInBtn.addEventListener('click', async () => {
+    if (!state.data) return;
+    const text = buildSharePostText();
+    let prep = { copied: false, downloaded: false };
     try {
-      await navigator.clipboard.writeText(buildSharePostText());
+      prep = await copyCardImageForShare({ skipRefresh: els.reportCanvas.width > 0 });
     } catch {
-      // Ignore clipboard failure
+      // Proceed to open composer even if image preparation failed
     }
-    const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(buildSharePostText())}`;
+    const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
     window.open(shareUrl, '_blank', 'noopener,noreferrer');
-    setShareFeedback('Opened LinkedIn composer & copied post text to clipboard.');
+    setShareFeedback(
+      prep.copied
+        ? 'Opened LinkedIn with your /wrapped link and copied the PNG card — press Ctrl+V (Cmd+V) in the post box to attach it.'
+        : 'Opened LinkedIn with your /wrapped link and downloaded the PNG card — attach it to your post.',
+    );
   });
 }
 
 function init() {
   renderSpecimenPreview();
+  if (supportsNativeFileShare()) {
+    els.nativeShareBtn.classList.remove('hidden');
+  }
   bindEvents();
   updateDeckGeometry();
   bindStoryScroll();

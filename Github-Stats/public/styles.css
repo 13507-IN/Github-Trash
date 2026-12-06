@@ -1743,7 +1743,8 @@ select {
   gap: 10px;
 }
 
-.share-actions-grid .btn-primary {
+.share-actions-grid .btn-primary,
+.share-actions-grid .btn-full {
   grid-column: 1 / -1;
 }
 

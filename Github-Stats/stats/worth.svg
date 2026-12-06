@@ -28,7 +28,7 @@
 
   <!-- Left: Big Worth Value & Tier -->
   <g transform="translate(25, 62)">
-    <text x="0" y="28" class="worth-val glowing-worth">$69,550</text>
+    <text x="0" y="28" class="worth-val glowing-worth">$69,800</text>
     <text x="0" y="48" class="tier-badge">⭐ Senior Production Engineer</text>
     <text x="0" y="65" class="breakdown-label">Estimated engineering market replacement value</text>
   </g>

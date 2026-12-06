@@ -21,7 +21,7 @@
     </mask>
     <rect x="0" y="0" width="435" height="8" rx="4" fill="#21262d" />
     <g mask="url(#bar-mask)">
-      <rect x="0" y="0" width="172.26000000000002" height="8" fill="#f1e05a" /><rect x="172.26000000000002" y="0" width="153.12" height="8" fill="#3178c6" /><rect x="325.38" y="0" width="36.975" height="8" fill="#e34c26" /><rect x="362.355" y="0" width="33.495" height="8" fill="#3572A5" /><rect x="395.85" y="0" width="26.099999999999998" height="8" fill="#663399" /><rect x="421.95000000000005" y="0" width="11.31" height="8" fill="#4F5D95" />
+      <rect x="0" y="0" width="173.565" height="8" fill="#f1e05a" /><rect x="173.565" y="0" width="151.815" height="8" fill="#3178c6" /><rect x="325.38" y="0" width="36.975" height="8" fill="#e34c26" /><rect x="362.355" y="0" width="33.06" height="8" fill="#3572A5" /><rect x="395.415" y="0" width="26.535" height="8" fill="#663399" /><rect x="421.95000000000005" y="0" width="10.875" height="8" fill="#4F5D95" />
     </g>
   </g>
 
@@ -33,12 +33,12 @@
         <g transform="translate(0, 0)">
           <circle cx="5" cy="5" r="5" fill="#f1e05a" />
           <text x="20" y="9" class="lang-name">JavaScript</text>
-          <text x="145" y="9" class="lang-pct">39.6%</text>
+          <text x="145" y="9" class="lang-pct">39.9%</text>
         </g>
         <g transform="translate(0, 26)">
           <circle cx="5" cy="5" r="5" fill="#3178c6" />
           <text x="20" y="9" class="lang-name">TypeScript</text>
-          <text x="145" y="9" class="lang-pct">35.2%</text>
+          <text x="145" y="9" class="lang-pct">34.9%</text>
         </g>
         <g transform="translate(0, 52)">
           <circle cx="5" cy="5" r="5" fill="#e34c26" />
@@ -53,17 +53,17 @@
         <g transform="translate(0, 0)">
           <circle cx="5" cy="5" r="5" fill="#3572A5" />
           <text x="20" y="9" class="lang-name">Python</text>
-          <text x="145" y="9" class="lang-pct">7.7%</text>
+          <text x="145" y="9" class="lang-pct">7.6%</text>
         </g>
         <g transform="translate(0, 26)">
           <circle cx="5" cy="5" r="5" fill="#663399" />
           <text x="20" y="9" class="lang-name">CSS</text>
-          <text x="145" y="9" class="lang-pct">6%</text>
+          <text x="145" y="9" class="lang-pct">6.1%</text>
         </g>
         <g transform="translate(0, 52)">
           <circle cx="5" cy="5" r="5" fill="#4F5D95" />
           <text x="20" y="9" class="lang-name">PHP</text>
-          <text x="145" y="9" class="lang-pct">2.6%</text>
+          <text x="145" y="9" class="lang-pct">2.5%</text>
         </g>
     </g>
   </g>

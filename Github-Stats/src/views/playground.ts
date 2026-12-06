@@ -49,11 +49,16 @@ export function renderPlaygroundHtml(): string {
       -webkit-font-smoothing: antialiased;
     }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
+      max-width: 100%;
+      overflow-x: clip;
       position: relative;
     }
 
@@ -106,6 +111,8 @@ export function renderPlaygroundHtml(): string {
       letter-spacing: -0.02em;
       color: #fff;
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .nav-brand-icon {
       width: 34px;
@@ -126,6 +133,7 @@ export function renderPlaygroundHtml(): string {
       display: flex;
       align-items: center;
       gap: 14px;
+      flex-wrap: wrap;
     }
     .audio-toggle-btn {
       display: flex;
@@ -139,6 +147,7 @@ export function renderPlaygroundHtml(): string {
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.2s;
     }
     .audio-toggle-btn:hover {
@@ -178,6 +187,7 @@ export function renderPlaygroundHtml(): string {
       font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;
+      white-space: nowrap;
       transition: all 0.2s;
     }
     .nav-link-btn:hover {
@@ -223,6 +233,7 @@ export function renderPlaygroundHtml(): string {
     .badge-dot {
       width: 8px;
       height: 8px;
+      flex-shrink: 0;
       background: var(--cyan);
       border-radius: 50%;
       box-shadow: 0 0 10px var(--cyan);
@@ -496,9 +507,31 @@ export function renderPlaygroundHtml(): string {
       margin-bottom: 60px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 760px) {
+      .navbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .nav-brand {
+        font-size: 1.02rem;
+        gap: 10px;
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .audio-toggle-btn,
+      .nav-link-btn {
+        padding: 6px 11px;
+        font-size: 0.78rem;
+        gap: 6px;
+      }
       .cards-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        margin-bottom: 36px;
       }
     }
 
@@ -704,6 +737,92 @@ export function renderPlaygroundHtml(): string {
       background: var(--primary);
       border-color: var(--primary);
       transform: translateY(-1px);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 14px 64px;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+      .badge-pill {
+        font-size: 0.7rem;
+        padding: 6px 12px;
+        gap: 7px;
+        max-width: 100%;
+        line-height: 1.35;
+        text-align: left;
+      }
+      h1 {
+        font-size: clamp(2rem, 8.5vw, 2.6rem);
+      }
+      .subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+      }
+      .studio-panel {
+        padding: 18px 16px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+      }
+      .panel-header {
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+      }
+      .grid-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .theme-header {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .theme-swatches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 165px;
+      }
+      .spotlight-banner-wrapper {
+        margin-bottom: 18px;
+      }
+      .card-frame {
+        padding: 16px !important;
+        border-radius: 16px;
+      }
+      .card-meta {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .card-meta-title {
+        font-size: 0.86rem;
+      }
+      .card-img-container {
+        min-height: 0 !important;
+        padding: 8px;
+        margin-bottom: 12px;
+      }
+      .card-tool-btn {
+        min-width: calc(50% - 4px);
+        padding: 8px 10px;
+        font-size: 0.78rem;
+      }
+      .export-box {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
+      .copy-button {
+        position: static;
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      pre {
+        padding: 14px;
+        font-size: 0.78rem;
+      }
     }
   </style>
 </head>

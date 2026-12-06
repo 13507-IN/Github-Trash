@@ -1,4 +1,5 @@
 import { CARD_FORMATS, renderSocialCard } from './canvas-card.js';
+import { animateBitDecode, animateCountUp, createBitMatrixCanvas } from './motion-bits.js';
 import {
   computeReportCard,
   determineArchetype,
@@ -15,10 +16,22 @@ const CHAPTER_LABELS = [
   'Verdict',
 ];
 
+const CHAPTER_KICKERS = [
+  'CH 01 // ANNUAL OVERVIEW',
+  'CH 02 // STREAK & CADENCE',
+  'CH 03 // RHYTHM & PEAK',
+  'CH 04 // LANGUAGE STACK',
+  'CH 05 // SHIPPED REPOS',
+  'CH 06 // COMMUNITY REACH',
+  'CH 07 // FINAL VERDICT',
+];
+
 const state = {
   data: null,
   activeTab: 'wrapped',
   chapterIndex: 0,
+  prevChapterIndex: 0,
+  programmaticScrollUntil: 0,
   storyObserver: null,
   cardOptions: {
     format: 'landscape',
@@ -58,6 +71,14 @@ const els = {
   jumpReportBtn: document.getElementById('jumpReportBtn'),
 
   wrappedPanel: document.getElementById('wrappedPanel'),
+  storyJourney: document.getElementById('storyJourney'),
+  storyDeck: document.getElementById('storyDeck'),
+  storyBitCanvas: document.getElementById('storyBitCanvas'),
+  storyHudAvatar: document.getElementById('storyHudAvatar'),
+  storyHudHandle: document.getElementById('storyHudHandle'),
+  jumpSummaryBtn: document.getElementById('jumpSummaryBtn'),
+  storyTopReportBtn: document.getElementById('storyTopReportBtn'),
+  storyStepCaption: document.getElementById('storyStepCaption'),
   storyProgress: document.getElementById('storyProgress'),
   storyStage: document.getElementById('storyStage'),
   prevChapterBtn: document.getElementById('prevChapterBtn'),
@@ -135,7 +156,7 @@ function renderAvatarInto(container, profile) {
 
 function buildHeatmapHtml(calendar, idSuffix = 'main') {
   const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const weeksHtml = calendar.weeks.map((week) => {
+  const weeksHtml = calendar.weeks.map((week, weekIdx) => {
     const cells = week.map((day) => {
       if (!day) {
         return '<span class="heatmap-cell is-empty" aria-hidden="true"></span>';
@@ -143,7 +164,7 @@ function buildHeatmapHtml(calendar, idSuffix = 'main') {
       const label = `${day.count} contribution${day.count === 1 ? '' : 's'} on ${formatDateReadable(day.date)}`;
       return `<button type="button" class="heatmap-cell" data-level="${day.level}" data-date="${day.date}" data-count="${day.count}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"></button>`;
     }).join('');
-    return `<div class="heatmap-week">${cells}</div>`;
+    return `<div class="heatmap-week" style="--week-i: ${weekIdx}">${cells}</div>`;
   }).join('');
 
   return `
@@ -299,6 +320,7 @@ function setView(viewName) {
   const showResultNav = viewName === 'results';
   els.headerSearchForm.classList.toggle('hidden', !showResultNav);
   els.modeTabs.classList.toggle('hidden', !showResultNav);
+  window.requestAnimationFrame(updateDeckGeometry);
 }
 
 function setTab(tabName) {
@@ -313,6 +335,7 @@ function setTab(tabName) {
   if (!isWrapped && state.data) {
     refreshSocialCard();
   }
+  window.requestAnimationFrame(updateDeckGeometry);
   syncUrlParams();
 }
 
@@ -367,13 +390,52 @@ function renderStoryProgress() {
     : 'Next Chapter';
 }
 
+const bitCanvas = createBitMatrixCanvas(els.storyBitCanvas, els.storyDeck);
+let lastDeckTopGap = -1;
+
+function updateDeckGeometry() {
+  if (!els.storyJourney || !els.storyDeck) return;
+  const isVisible = !els.resultsView.classList.contains('hidden') && state.activeTab === 'wrapped';
+  if (!isVisible) {
+    bitCanvas.setActive(false);
+    return;
+  }
+
+  const rect = els.storyJourney.getBoundingClientRect();
+  const topGap = Math.max(0, Math.round(rect.top));
+  if (topGap !== lastDeckTopGap) {
+    lastDeckTopGap = topGap;
+    els.storyDeck.style.setProperty('--deck-top-gap', `${topGap}px`);
+    els.storyDeck.classList.toggle('is-fullscreen-pinned', topGap <= 2);
+  }
+
+  const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+  bitCanvas.setActive(inViewport);
+}
+
 function scrollToChapter(index) {
+  const journey = els.storyJourney;
   const target = els.storyScrollTrack.querySelector(`[data-chapter-step="${index}"]`);
-  if (!target) return;
-  const isNarrow = window.matchMedia('(max-width: 1040px)').matches;
-  target.scrollIntoView({
+  if (!journey || !target) return;
+
+  const journeyTop = window.scrollY + journey.getBoundingClientRect().top;
+  const maxStickyScroll = journeyTop + Math.max(0, journey.offsetHeight - window.innerHeight);
+
+  let destination;
+  if (index === 0) {
+    destination = journeyTop;
+  } else if (index === CHAPTER_LABELS.length - 1) {
+    destination = maxStickyScroll;
+  } else {
+    const stepTop = journeyTop + target.offsetTop;
+    const centered = stepTop + target.offsetHeight / 2 - window.innerHeight / 2;
+    destination = Math.max(journeyTop, Math.min(maxStickyScroll, centered));
+  }
+
+  state.programmaticScrollUntil = performance.now() + 750;
+  window.scrollTo({
+    top: destination,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    block: isNarrow ? 'end' : 'center',
   });
 }
 
@@ -383,30 +445,23 @@ function navigateToChapter(index) {
     scrollToChapter(nextIndex);
     return;
   }
+  state.prevChapterIndex = state.chapterIndex;
   state.chapterIndex = nextIndex;
   renderStoryChapter();
   scrollToChapter(nextIndex);
-}
-
-function updateStoryStickyOffset() {
-  const header = document.querySelector('.site-header');
-  const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 64;
-  document.documentElement.style.setProperty('--story-sticky-top', `${headerHeight + 12}px`);
 }
 
 function bindStoryScroll() {
   if (!('IntersectionObserver' in window)) return;
   if (state.storyObserver) state.storyObserver.disconnect();
 
-  const isNarrow = window.matchMedia('(max-width: 1040px)').matches;
   state.storyObserver = new IntersectionObserver((entries) => {
     if (!state.data || state.activeTab !== 'wrapped') return;
+    if (performance.now() < state.programmaticScrollUntil) return;
     const visibleSteps = entries.filter((entry) => entry.isIntersecting);
     if (!visibleSteps.length) return;
 
-    const focusY = isNarrow
-      ? window.innerHeight * 0.76
-      : window.innerHeight * 0.5;
+    const focusY = window.innerHeight * 0.5;
     const nearestStep = visibleSteps.reduce((nearest, entry) => {
       const distance = Math.abs(entry.boundingClientRect.top + entry.boundingClientRect.height / 2 - focusY);
       const nearestDistance = Math.abs(nearest.boundingClientRect.top + nearest.boundingClientRect.height / 2 - focusY);
@@ -414,11 +469,12 @@ function bindStoryScroll() {
     });
     const index = Number(nearestStep.target.getAttribute('data-chapter-step'));
     if (Number.isInteger(index) && index !== state.chapterIndex) {
+      state.prevChapterIndex = state.chapterIndex;
       state.chapterIndex = index;
       renderStoryChapter();
     }
   }, {
-    rootMargin: isNarrow ? '-64% 0px -16% 0px' : '-36% 0px -36% 0px',
+    rootMargin: '-35% 0px -35% 0px',
     threshold: 0,
   });
 
@@ -429,11 +485,11 @@ function renderMonthlyBars(months, peakLabel) {
   const maxVal = Math.max(1, ...months.map((m) => m.total));
   return `
     <div class="bar-chart" aria-label="Monthly contributions in 2026">
-      ${months.map((m) => {
+      ${months.map((m, idx) => {
         const pct = Math.max(3, Math.round((m.total / maxVal) * 100));
         const isPeak = m.label === peakLabel && m.total > 0;
         return `
-          <div class="bar-col ${isPeak ? 'is-peak' : ''}" title="${m.label}: ${m.total} contributions">
+          <div class="bar-col ${isPeak ? 'is-peak' : ''}" style="--bar-i: ${idx}" title="${m.label}: ${m.total} contributions">
             <div class="bar-fill" style="height: ${pct}%"></div>
             <span class="bar-lbl">${m.shortLabel}</span>
           </div>
@@ -447,11 +503,11 @@ function renderWeekdayRows(weekdays, peakLabel) {
   const maxVal = Math.max(1, ...weekdays.map((w) => w.total));
   return `
     <div class="weekday-rows">
-      ${weekdays.map((w) => {
+      ${weekdays.map((w, idx) => {
         const pct = Math.round((w.total / maxVal) * 100);
         const isPeak = w.label === peakLabel && w.total > 0;
         return `
-          <div class="weekday-row ${isPeak ? 'is-peak' : ''}">
+          <div class="weekday-row ${isPeak ? 'is-peak' : ''}" style="--row-i: ${idx}">
             <span>${w.shortLabel}</span>
             <div class="weekday-track"><div class="weekday-fill" style="width: ${pct}%"></div></div>
             <span class="tabular" style="text-align:right; color: var(--muted);">${w.total}</span>
@@ -468,11 +524,11 @@ function renderLanguageBreakdown(languages) {
   }
   return `
     <div class="lang-bar" aria-hidden="true">
-      ${languages.languages.map((l, index) => `<div data-tone="${index % 5}" style="width: ${l.percentage}%;"></div>`).join('')}
+      ${languages.languages.map((l, index) => `<div data-tone="${index % 5}" style="--lang-i: ${index}; width: ${l.percentage}%;"></div>`).join('')}
     </div>
     <div class="lang-list">
       ${languages.languages.map((l, index) => `
-        <div class="lang-item">
+        <div class="lang-item" style="--lang-i: ${index}">
           <span class="lang-name">
             <span class="lang-dot" data-tone="${index % 5}"></span>
             <span>${escapeHtml(l.name)}</span>
@@ -490,8 +546,8 @@ function renderRepoCards(repos) {
   }
   return `
     <div class="repo-grid">
-      ${repos.map((r) => `
-        <a class="repo-card" href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener noreferrer">
+      ${repos.map((r, index) => `
+        <a class="repo-card" style="--repo-i: ${index}" href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener noreferrer">
           <div>
             <h3 class="repo-title">${escapeHtml(r.name)}</h3>
             <p class="repo-desc">${escapeHtml(r.description || 'No description provided.')}</p>
@@ -513,31 +569,33 @@ function renderStoryChapter() {
 
   renderStoryProgress();
   const idx = state.chapterIndex;
+  const kicker = CHAPTER_KICKERS[idx] || `CH 0${idx + 1}`;
   let html = '';
 
   if (idx === 0) {
     const joinedYear = d.profile.created_at ? new Date(d.profile.created_at).getUTCFullYear() : '—';
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">${escapeHtml(d.profile.name || d.profile.login)}’s year in code.</h2>
         <p class="chapter-subtitle">
           ${d.profile.bio ? escapeHtml(d.profile.bio) : `Shipping on GitHub since ${joinedYear}.`}
         </p>
       </div>
       <div class="hero-stat-row">
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 0">
           <span class="stat-tile-num tabular">${d.calendar.totalContributions.toLocaleString('en-US')}</span>
           <span class="stat-tile-lbl">Total ${d.year} contributions</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 1">
           <span class="stat-tile-num tabular">${d.calendar.activeDays} / ${d.calendar.elapsedDays}</span>
           <span class="stat-tile-lbl">Active days (${d.calendar.activeRatePct}%)</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 2">
           <span class="stat-tile-num tabular">${d.calendar.decemberContributions}</span>
           <span class="stat-tile-lbl">December contributions</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 3">
           <span class="stat-tile-num tabular">${joinedYear}</span>
           <span class="stat-tile-lbl">On GitHub since</span>
         </div>
@@ -546,6 +604,7 @@ function renderStoryChapter() {
   } else if (idx === 1) {
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">${d.calendar.longestStreak.length}-day longest streak.</h2>
         <p class="chapter-subtitle">
           Peak output hit on ${formatDateReadable(d.calendar.bestDay.date)} with ${d.calendar.bestDay.count} contributions.
@@ -560,17 +619,18 @@ function renderStoryChapter() {
       : 'Not enough recent public events to estimate time-of-day windows.';
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">${escapeHtml(d.calendar.busiestMonth.label)} was your loudest month.</h2>
         <p class="chapter-subtitle">
           You shipped ${d.calendar.busiestMonth.total.toLocaleString('en-US')} contributions in ${escapeHtml(d.calendar.busiestMonth.label)}, and ${escapeHtml(d.calendar.busiestWeekday.label)}s led your week. ${scheduleText}
         </p>
       </div>
       <div class="two-col">
-        <div class="panel" style="background: var(--bg);">
+        <div class="panel" style="--i: 0; background: rgba(10, 14, 20, 0.72);">
           <h3 class="panel-title">By Month (${d.year})</h3>
           ${renderMonthlyBars(d.calendar.months, d.calendar.busiestMonth.label)}
         </div>
-        <div class="panel" style="background: var(--bg);">
+        <div class="panel" style="--i: 1; background: rgba(10, 14, 20, 0.72);">
           <h3 class="panel-title">By Weekday (${d.calendar.weekendSharePct}% weekend)</h3>
           ${renderWeekdayRows(d.calendar.weekdays, d.calendar.busiestWeekday.label)}
         </div>
@@ -579,6 +639,7 @@ function renderStoryChapter() {
   } else if (idx === 3) {
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">${escapeHtml(d.languages.primaryLanguage || 'Polyglot')} led the stack.</h2>
         <p class="chapter-subtitle">
           Across ${d.repoStats.activeRepos2026} repositories pushed in ${d.year}, you worked across ${d.languages.totalDistinct} distinct languages.
@@ -589,6 +650,7 @@ function renderStoryChapter() {
   } else if (idx === 4) {
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">What you built and maintained.</h2>
         <p class="chapter-subtitle">
           Top public repositories ranked by ${d.year} activity and community stars.
@@ -599,25 +661,26 @@ function renderStoryChapter() {
   } else if (idx === 5) {
     html = `
       <div>
+        <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
         <h2 class="chapter-title">${d.repoStats.totalStars.toLocaleString('en-US')} stars across public work.</h2>
         <p class="chapter-subtitle">
           Pull requests, issue triage, reviews, and community adoption across your GitHub account.
         </p>
       </div>
       <div class="hero-stat-row">
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 0">
           <span class="stat-tile-num tabular">${d.collaboration.prs2026.toLocaleString('en-US')}</span>
           <span class="stat-tile-lbl">PRs opened in ${d.year}</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 1">
           <span class="stat-tile-num tabular">${d.collaboration.issues2026.toLocaleString('en-US')}</span>
           <span class="stat-tile-lbl">Issues opened in ${d.year}</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 2">
           <span class="stat-tile-num tabular">${d.repoStats.totalForks.toLocaleString('en-US')}</span>
           <span class="stat-tile-lbl">Total forks</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile" style="--i: 3">
           <span class="stat-tile-num tabular">${d.profile.followers.toLocaleString('en-US')}</span>
           <span class="stat-tile-lbl">Followers</span>
         </div>
@@ -625,13 +688,17 @@ function renderStoryChapter() {
     `;
   } else {
     html = `
-      <div>
-        <h2 class="chapter-title">${escapeHtml(d.archetype.title)} · Grade ${escapeHtml(d.reportCard.overallGrade)}</h2>
-        <p class="chapter-subtitle">${escapeHtml(d.archetype.tagline)}</p>
+      <div class="verdict-hero">
+        <div>
+          <span class="chapter-kicker" data-bit-kicker>${kicker}</span>
+          <h2 class="chapter-title">${escapeHtml(d.archetype.title)} · Grade ${escapeHtml(d.reportCard.overallGrade)}</h2>
+          <p class="chapter-subtitle">${escapeHtml(d.archetype.tagline)}</p>
+        </div>
+        <div class="verdict-grade-badge tabular" aria-label="Overall Grade ${escapeHtml(d.reportCard.overallGrade)}">${escapeHtml(d.reportCard.overallGrade)}</div>
       </div>
       <div class="hero-stat-row">
-        ${d.reportCard.subjects.slice(0, 4).map((s) => `
-          <div class="stat-tile">
+        ${d.reportCard.subjects.slice(0, 4).map((s, sIdx) => `
+          <div class="stat-tile" style="--i: ${sIdx}">
             <span class="stat-tile-num tabular" style="color: var(--accent);">${escapeHtml(s.grade)}</span>
             <span class="stat-tile-lbl">${escapeHtml(s.label)} · ${s.score}/100</span>
           </div>
@@ -640,14 +707,25 @@ function renderStoryChapter() {
     `;
   }
 
-  const hasPreviousChapter = els.storyStage.childElementCount > 0;
-  if (hasPreviousChapter) {
-    els.storyStage.classList.remove('is-entering');
-    void els.storyStage.offsetWidth;
-    els.storyStage.classList.add('is-entering');
-  }
+  els.storyStage.classList.remove('is-entering');
+  void els.storyStage.offsetWidth;
+  els.storyStage.classList.add('is-entering');
   els.storyStage.classList.toggle('is-overview', idx === 0);
   els.storyStage.innerHTML = html;
+  els.storyDeck.setAttribute('data-chapter', String(idx));
+
+  if (els.storyStepCaption) {
+    const activeStep = els.storyScrollTrack.querySelector(`[data-chapter-step="${idx}"] p`);
+    if (activeStep) els.storyStepCaption.textContent = activeStep.textContent;
+  }
+
+  const direction = idx >= state.prevChapterIndex ? 1 : -1;
+  bitCanvas.setChapter(idx, direction);
+  animateBitDecode(els.storyStage.querySelector('[data-bit-kicker]'), kicker, { duration: 420 });
+  els.storyStage.querySelectorAll('.stat-tile-num, .verdict-grade-badge').forEach((el) => {
+    animateCountUp(el, { duration: 640 });
+  });
+
   wireHeatmapInteractions(els.storyStage);
 }
 
@@ -732,8 +810,11 @@ async function refreshSocialCard() {
 function renderLoadedProfile(data) {
   state.data = data;
   state.chapterIndex = 0;
+  state.prevChapterIndex = 0;
 
   renderAvatarInto(els.resultAvatar, data.profile);
+  renderAvatarInto(els.storyHudAvatar, data.profile);
+  els.storyHudHandle.textContent = `@${data.profile.login}`;
   els.resultName.textContent = data.profile.name || data.profile.login;
 
   const metaParts = [
@@ -859,6 +940,13 @@ function bindEvents() {
   els.tabReport.addEventListener('click', () => setTab('report'));
   els.jumpReportBtn.addEventListener('click', openReportStudio);
   els.storyExportBtn.addEventListener('click', openReportStudio);
+  els.storyTopReportBtn.addEventListener('click', openReportStudio);
+  els.jumpSummaryBtn.addEventListener('click', () => {
+    els.dossierSection.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  });
 
   els.copyLinkBtn.addEventListener('click', async () => {
     try {
@@ -995,10 +1083,11 @@ function bindEvents() {
 function init() {
   renderSpecimenPreview();
   bindEvents();
-  updateStoryStickyOffset();
+  updateDeckGeometry();
   bindStoryScroll();
+  window.addEventListener('scroll', updateDeckGeometry, { passive: true });
   window.addEventListener('resize', () => {
-    updateStoryStickyOffset();
+    updateDeckGeometry();
     bindStoryScroll();
   }, { passive: true });
 

@@ -21,6 +21,18 @@
       </button>
 
       <div class="header-actions">
+        <a
+          class="btn btn-sm"
+          href="https://github.com/13507-IN/Github-Trash"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Star Github-Trash on GitHub"
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor">
+            <path d="M8 .75a.75.75 0 0 1 .673.418l1.91 3.87 4.27.62a.75.75 0 0 1 .416 1.279l-3.09 3.012.73 4.253a.75.75 0 0 1-1.088.79L8 12.983l-3.82 2.009a.75.75 0 0 1-1.088-.79l.73-4.253L.732 6.937a.75.75 0 0 1 .416-1.28l4.27-.619 1.91-3.87A.75.75 0 0 1 8 .75Zm0 2.44L6.62 5.986a.75.75 0 0 1-.565.41l-3.09.449 2.235 2.179a.75.75 0 0 1 .216.664l-.528 3.077 2.763-1.453a.75.75 0 0 1 .698 0l2.763 1.453-.528-3.077a.75.75 0 0 1 .216-.664l2.235-2.18-3.09-.448a.75.75 0 0 1-.565-.41L8 3.19Z"/>
+          </svg>
+          Star repo
+        </a>
         <a class="btn btn-sm" href="/" aria-label="Return to the GitHub stats playground">Stats Cards</a>
         <form class="quick-search-form hidden" id="headerSearchForm" autocomplete="off">
           <label for="headerUsernameInput" class="sr-only">GitHub username</label>
@@ -76,7 +88,7 @@
                   id="heroUsernameInput"
                   class="username-input"
                   type="text"
-                  placeholder="Enter GitHub username"
+                  placeholder="e.g. octocat"
                   spellcheck="false"
                   autocapitalize="none"
                   required
@@ -84,6 +96,8 @@
               </div>
               <button type="submit" class="btn btn-primary" id="heroSubmitBtn">Generate Wrapped</button>
             </div>
+
+            <p class="token-note">No sign-in needed. Enter any public GitHub username.</p>
 
             <details class="token-toggle">
               <summary>Include private contributions (optional token)</summary>
@@ -106,7 +120,7 @@
           </form>
 
           <div class="presets-block">
-            <p class="presets-label">Try a live GitHub account or an instant offline sample:</p>
+            <p class="presets-label">Try a public GitHub username or an instant offline sample:</p>
             <div class="preset-list">
               <button type="button" class="preset-btn" data-preset="sindresorhus">@sindresorhus</button>
               <button type="button" class="preset-btn" data-preset="gaearon">@gaearon</button>
@@ -156,21 +170,42 @@
       <div id="wrappedPanel" class="story-shell">
         <section class="story-journey" id="storyJourney" aria-label="Scroll through the Wrapped story">
           <div class="story-pinned-column">
-            <div class="story-deck">
-              <div class="story-progress" id="storyProgress" aria-label="Choose a story chapter"></div>
-              <div class="story-stage" id="storyStage" role="region" aria-label="Current Wrapped chapter" aria-live="polite" aria-atomic="true"></div>
-              <div class="story-controls">
-                <div class="story-nav-group">
-                  <button type="button" class="btn btn-sm" id="prevChapterBtn">Previous</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">Next Chapter</button>
+            <div class="story-deck" id="storyDeck" data-chapter="0">
+              <canvas class="story-bit-canvas" id="storyBitCanvas" aria-hidden="true"></canvas>
+              <div class="story-bit-overlay" aria-hidden="true"></div>
+              <div class="story-ambient-glow" aria-hidden="true"></div>
+
+              <div class="story-topbar">
+                <div class="story-topbar-inner">
+                  <div class="story-hud-user" id="storyHudUser">
+                    <span class="avatar-circle avatar-xs" id="storyHudAvatar"></span>
+                    <span class="mono story-hud-handle" id="storyHudHandle"></span>
+                  </div>
+                  <div class="story-progress" id="storyProgress" aria-label="Choose a story chapter"></div>
+                  <div class="story-top-actions">
+                    <button type="button" class="btn btn-sm story-hud-btn" id="jumpSummaryBtn">Full Summary ↓</button>
+                    <button type="button" class="btn btn-sm story-hud-btn" id="storyTopReportBtn">Report Card</button>
+                  </div>
                 </div>
-                <span class="story-counter tabular" id="storyCounter">1 of 7</span>
+              </div>
+
+              <div class="story-stage" id="storyStage" role="region" aria-label="Current Wrapped chapter" aria-live="polite" aria-atomic="true"></div>
+
+              <div class="story-controls">
+                <div class="story-controls-inner">
+                  <div class="story-nav-group">
+                    <button type="button" class="btn btn-sm" id="prevChapterBtn">Previous</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">Next Chapter</button>
+                  </div>
+                  <span class="story-hint mono" id="storyStepCaption">Scroll or use ← → to step</span>
+                  <span class="story-counter tabular" id="storyCounter">1 of 7</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <ol class="story-scroll-track" id="storyScrollTrack" aria-label="Story chapter summaries">
-            <li class="story-scroll-step is-active" data-chapter-step="0" aria-current="step">
+          <ol class="story-scroll-track" id="storyScrollTrack" aria-hidden="true">
+            <li class="story-scroll-step is-active" data-chapter-step="0">
               <h2 class="story-scroll-title">Overview</h2>
               <p>Your year at a glance: output, active days, and GitHub tenure.</p>
             </li>

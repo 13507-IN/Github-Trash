@@ -132,6 +132,12 @@ npm run dev
 
 Open `http://localhost:3000` in your browser to access the **Interactive Web Preview Playground**!
 
+The playground also links to **GitHub Wrapped 2026** at `/wrapped/`. It adds a seven-chapter
+year-in-review, contribution dossier, graded developer report card, and downloadable/shareable PNG
+layouts for landscape, square, and story formats. Try the offline `demo-maya` and `demo-alex`
+profiles without using API quota. An optional personal access token can include private contribution
+data; it is sent with the request and is not stored.
+
 #### Available API Endpoints:
 - **Streak Card:**
   `GET /api/streak?username=YOUR_USER&timezone=Asia/Kolkata&theme=github-dark`

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0f14">
+  <title>GitHub Wrapped 2026 &amp; Developer Report Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="homeBtn" aria-label="Return to GitHub Wrapped home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span>Wrapped ’26</span>
+      </button>
+
+      <div class="header-actions">
+        <a class="btn btn-sm" href="/" aria-label="Return to the GitHub stats playground">Stats Cards</a>
+        <form class="quick-search-form hidden" id="headerSearchForm" autocomplete="off">
+          <label for="headerUsernameInput" class="sr-only">GitHub username</label>
+          <input
+            id="headerUsernameInput"
+            class="quick-search-input mono"
+            type="text"
+            placeholder="username"
+            spellcheck="false"
+          >
+          <button type="submit" class="btn btn-sm">Load</button>
+        </form>
+
+        <div class="mode-tabs hidden" id="modeTabs" role="tablist" aria-label="View mode">
+          <button
+            type="button"
+            class="mode-tab"
+            role="tab"
+            id="tabWrapped"
+            aria-selected="true"
+            data-tab="wrapped"
+          >Wrapped Story</button>
+          <button
+            type="button"
+            class="mode-tab"
+            role="tab"
+            id="tabReport"
+            aria-selected="false"
+            data-tab="report"
+          >Report Card &amp; Share</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- LANDING VIEW -->
+    <section id="landingView" aria-labelledby="heroTitle">
+      <div class="landing-grid">
+        <div class="hero-copy">
+          <span class="season-tag">December 2026 Edition</span>
+          <h1 class="hero-title" id="heroTitle">Your 2026 GitHub Wrapped.</h1>
+          <p class="hero-lead">
+            Step through your 52-week contribution calendar, top repositories, and coding habits, then export a crisp Report Card sized for X, LinkedIn, and Stories.
+          </p>
+
+          <form class="lookup-panel" id="heroSearchForm" autocomplete="off">
+            <label for="heroUsernameInput" class="sr-only">GitHub username</label>
+            <div class="lookup-row">
+              <div class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">@</span>
+                <input
+                  id="heroUsernameInput"
+                  class="username-input"
+                  type="text"
+                  placeholder="Enter GitHub username"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  required
+                >
+              </div>
+              <button type="submit" class="btn btn-primary" id="heroSubmitBtn">Generate Wrapped</button>
+            </div>
+
+            <details class="token-toggle">
+              <summary>Include private contributions (optional token)</summary>
+              <div class="token-box">
+                <label for="tokenInput" class="sr-only">GitHub Personal Access Token</label>
+                <input
+                  id="tokenInput"
+                  class="token-input"
+                  type="password"
+                  placeholder="ghp_... or github_pat_... (read:user)"
+                  autocomplete="off"
+                >
+                <p class="token-note">
+                  Sent only in the request header to query GitHub GraphQL for your private contribution totals. Never stored on disk.
+                </p>
+              </div>
+            </details>
+
+            <div id="landingError" class="status-banner is-error hidden" role="alert"></div>
+          </form>
+
+          <div class="presets-block">
+            <p class="presets-label">Try a live GitHub account or an instant offline sample:</p>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" data-preset="sindresorhus">@sindresorhus</button>
+              <button type="button" class="preset-btn" data-preset="gaearon">@gaearon</button>
+              <button type="button" class="preset-btn" data-preset="torvalds">@torvalds</button>
+              <button type="button" class="preset-btn" data-preset="shadcn">@shadcn</button>
+              <button type="button" class="preset-btn is-sample" data-preset="demo-maya">Maya Chen (2026 Sample)</button>
+              <button type="button" class="preset-btn is-sample" data-preset="demo-alex">Alex Rivera (2026 Sample)</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="specimen-card" id="landingSpecimen" aria-label="Sample 2026 Report Card preview">
+          <!-- Populated immediately by app.js -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- LOADING STATE -->
+    <section id="loadingView" class="loading-state hidden" aria-live="polite">
+      <h2 class="section-heading" id="loadingHeading">Fetching 2026 GitHub ledger…</h2>
+      <p class="chapter-subtitle" style="margin-inline: auto; margin-top: 8px;">
+        Reading contribution calendar, repositories, pull requests, and language mix.
+      </p>
+      <div class="loading-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="resultsView" class="hidden" aria-live="polite">
+      <div class="profile-banner">
+        <div class="profile-identity">
+          <div class="avatar-circle avatar-lg" id="resultAvatar"></div>
+          <div>
+            <h1 class="profile-name" id="resultName">Developer Name</h1>
+            <div class="profile-meta" id="resultMeta"></div>
+          </div>
+        </div>
+
+        <div class="profile-banner-actions">
+          <button type="button" class="btn btn-sm" id="copyLinkBtn">Copy Share Link</button>
+          <button type="button" class="btn btn-primary btn-sm" id="jumpReportBtn">Export Social Card</button>
+        </div>
+      </div>
+
+      <div id="resultNotice" class="status-banner hidden"></div>
+
+      <!-- TAB 1: WRAPPED STORY + FULL DOSSIER -->
+      <div id="wrappedPanel" class="story-shell">
+        <div class="story-deck" aria-label="2026 Wrapped story chapters">
+          <div class="story-progress" id="storyProgress"></div>
+          <div class="story-stage" id="storyStage"></div>
+          <div class="story-controls">
+            <div class="story-nav-group">
+              <button type="button" class="btn btn-sm" id="prevChapterBtn">Previous</button>
+              <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">Next Chapter</button>
+            </div>
+            <span class="story-counter tabular" id="storyCounter">1 / 7</span>
+          </div>
+        </div>
+
+        <div class="dossier-section" id="dossierSection"></div>
+      </div>
+
+      <!-- TAB 2: SOCIAL REPORT CARD STUDIO -->
+      <div id="reportPanel" class="hidden">
+        <div class="studio-layout">
+          <div class="canvas-stage">
+            <div class="section-heading-row">
+              <h2 class="section-heading">2026 Shareable Report Card</h2>
+              <span class="choice-sub tabular" id="canvasDimLabel">1200 × 675 px PNG</span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="reportCanvas" width="1200" height="675"></canvas>
+            </div>
+            <p class="share-feedback" id="shareFeedback" role="status"></p>
+          </div>
+
+          <aside class="studio-controls">
+            <div class="control-group">
+              <span class="control-label">Social Format</span>
+              <div class="option-grid" id="formatPicker">
+                <button type="button" class="choice-btn is-selected" data-format="landscape">
+                  <strong>Landscape</strong>
+                  <span class="choice-sub">X / LinkedIn 16:9</span>
+                </button>
+                <button type="button" class="choice-btn" data-format="square">
+                  <strong>Square</strong>
+                  <span class="choice-sub">Feed 1:1</span>
+                </button>
+                <button type="button" class="choice-btn" data-format="story">
+                  <strong>Story</strong>
+                  <span class="choice-sub">Vertical 9:16</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Card Stock &amp; Palette</span>
+              <div class="theme-grid" id="themePicker">
+                <button type="button" class="choice-btn is-selected" data-theme="obsidian">
+                  <span class="theme-swatch-row">
+                    <span class="theme-dot" style="background: #3fb950;"></span>
+                    <strong>Obsidian Matrix</strong>
+                  </span>
+                  <span class="choice-sub">Dark slate &amp; emerald</span>
+                </button>
+                <button type="button" class="choice-btn" data-theme="paper">
+                  <span class="theme-swatch-row">
+                    <span class="theme-dot" style="background: #f6f8fa;"></span>
+                    <strong>December Paper</strong>
+                  </span>
+                  <span class="choice-sub">Archival print card</span>
+                </button>
+                <button type="button" class="choice-btn" data-theme="amber">
+                  <span class="theme-swatch-row">
+                    <span class="theme-dot" style="background: #f0883e;"></span>
+                    <strong>Winter Amber</strong>
+                  </span>
+                  <span class="choice-sub">Charcoal &amp; ember</span>
+                </button>
+                <button type="button" class="choice-btn" data-theme="cobalt">
+                  <span class="theme-swatch-row">
+                    <span class="theme-dot" style="background: #58a6ff;"></span>
+                    <strong>Cobalt Blueprint</strong>
+                  </span>
+                  <span class="choice-sub">Deep navy &amp; cyan</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Card Details</span>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span>Include 2026 contribution grid</span>
+                  <input type="checkbox" id="toggleHeatmap" checked>
+                </label>
+                <label class="toggle-item">
+                  <span>Include stars &amp; followers</span>
+                  <input type="checkbox" id="toggleImpact" checked>
+                </label>
+                <label class="toggle-item">
+                  <span>Include archetype summary</span>
+                  <input type="checkbox" id="toggleTagline" checked>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Download &amp; Share</span>
+              <div class="share-actions-grid">
+                <button type="button" class="btn btn-primary" id="downloadPngBtn">Download PNG Card</button>
+                <button type="button" class="btn" id="copyImageBtn">Copy Card Image</button>
+                <button type="button" class="btn" id="copyTextBtn">Copy Post Text</button>
+                <button type="button" class="btn" id="shareXBtn">Share on X</button>
+                <button type="button" class="btn" id="shareLinkedInBtn">Share on LinkedIn</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="rubric-card" aria-labelledby="rubricHeading">
+          <div class="rubric-header">
+            <div>
+              <h2 class="panel-title" id="rubricHeading" style="margin-bottom: 4px;">Report Card Grading Breakdown</h2>
+              <p class="choice-sub" id="rubricRemark" style="margin: 0;"></p>
+            </div>
+            <div class="grade-stamp tabular" id="rubricOverallGrade">A</div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="rubric-table">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>2026 Evidence</th>
+                  <th class="num">Score</th>
+                  <th class="num">Grade</th>
+                </tr>
+              </thead>
+              <tbody id="rubricTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>GitHub Wrapped 2026 · Built for December year-in-review sharing</span>
+      <span>Public mode reads GitHub REST API &amp; public 2026 contribution calendar; optional token stays in memory.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

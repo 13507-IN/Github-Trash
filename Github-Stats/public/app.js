@@ -1,0 +1,918 @@
+import { CARD_FORMATS, renderSocialCard } from './canvas-card.js';
+import {
+  computeReportCard,
+  determineArchetype,
+  summarizeCalendar,
+} from './shared/report-engine.mjs';
+
+const CHAPTER_LABELS = [
+  'Overview',
+  'Contribution Grid',
+  'Rhythm',
+  'Languages',
+  'Top Repos',
+  'Collaboration',
+  'Verdict',
+];
+
+const state = {
+  data: null,
+  activeTab: 'wrapped',
+  chapterIndex: 0,
+  cardOptions: {
+    format: 'landscape',
+    theme: 'obsidian',
+    showHeatmap: true,
+    showImpact: true,
+    showTagline: true,
+  },
+};
+
+const els = {
+  homeBtn: document.getElementById('homeBtn'),
+  headerSearchForm: document.getElementById('headerSearchForm'),
+  headerUsernameInput: document.getElementById('headerUsernameInput'),
+  modeTabs: document.getElementById('modeTabs'),
+  tabWrapped: document.getElementById('tabWrapped'),
+  tabReport: document.getElementById('tabReport'),
+
+  landingView: document.getElementById('landingView'),
+  heroSearchForm: document.getElementById('heroSearchForm'),
+  heroUsernameInput: document.getElementById('heroUsernameInput'),
+  heroSubmitBtn: document.getElementById('heroSubmitBtn'),
+  tokenInput: document.getElementById('tokenInput'),
+  landingError: document.getElementById('landingError'),
+  landingSpecimen: document.getElementById('landingSpecimen'),
+
+  loadingView: document.getElementById('loadingView'),
+  loadingHeading: document.getElementById('loadingHeading'),
+
+  resultsView: document.getElementById('resultsView'),
+  resultAvatar: document.getElementById('resultAvatar'),
+  resultName: document.getElementById('resultName'),
+  resultMeta: document.getElementById('resultMeta'),
+  resultNotice: document.getElementById('resultNotice'),
+  copyLinkBtn: document.getElementById('copyLinkBtn'),
+  jumpReportBtn: document.getElementById('jumpReportBtn'),
+
+  wrappedPanel: document.getElementById('wrappedPanel'),
+  storyProgress: document.getElementById('storyProgress'),
+  storyStage: document.getElementById('storyStage'),
+  prevChapterBtn: document.getElementById('prevChapterBtn'),
+  nextChapterBtn: document.getElementById('nextChapterBtn'),
+  storyCounter: document.getElementById('storyCounter'),
+  dossierSection: document.getElementById('dossierSection'),
+
+  reportPanel: document.getElementById('reportPanel'),
+  reportCanvas: document.getElementById('reportCanvas'),
+  canvasDimLabel: document.getElementById('canvasDimLabel'),
+  shareFeedback: document.getElementById('shareFeedback'),
+  formatPicker: document.getElementById('formatPicker'),
+  themePicker: document.getElementById('themePicker'),
+  toggleHeatmap: document.getElementById('toggleHeatmap'),
+  toggleImpact: document.getElementById('toggleImpact'),
+  toggleTagline: document.getElementById('toggleTagline'),
+
+  downloadPngBtn: document.getElementById('downloadPngBtn'),
+  copyImageBtn: document.getElementById('copyImageBtn'),
+  copyTextBtn: document.getElementById('copyTextBtn'),
+  shareXBtn: document.getElementById('shareXBtn'),
+  shareLinkedInBtn: document.getElementById('shareLinkedInBtn'),
+
+  rubricRemark: document.getElementById('rubricRemark'),
+  rubricOverallGrade: document.getElementById('rubricOverallGrade'),
+  rubricTableBody: document.getElementById('rubricTableBody'),
+};
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDateReadable(isoDate) {
+  if (!isoDate) return '—';
+  const dt = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return isoDate;
+  return dt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function formatHourUtc(hour) {
+  if (hour === null || hour === undefined) return 'N/A';
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h12}:00 ${period} UTC`;
+}
+
+function getInitials(profile) {
+  const base = (profile.name || profile.login || 'GH').trim();
+  const parts = base.split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return base.slice(0, 2).toUpperCase();
+}
+
+function renderAvatarInto(container, profile) {
+  if (profile.avatar_url) {
+    container.innerHTML = `<img src="/api/avatar?url=${encodeURIComponent(profile.avatar_url)}" alt="${escapeHtml(profile.login)} avatar">`;
+  } else {
+    container.textContent = getInitials(profile);
+  }
+}
+
+function buildHeatmapHtml(calendar, idSuffix = 'main') {
+  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const weeksHtml = calendar.weeks.map((week) => {
+    const cells = week.map((day) => {
+      if (!day) {
+        return '<span class="heatmap-cell is-empty" aria-hidden="true"></span>';
+      }
+      const label = `${day.count} contribution${day.count === 1 ? '' : 's'} on ${formatDateReadable(day.date)}`;
+      return `<button type="button" class="heatmap-cell" data-level="${day.level}" data-date="${day.date}" data-count="${day.count}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"></button>`;
+    }).join('');
+    return `<div class="heatmap-week">${cells}</div>`;
+  }).join('');
+
+  return `
+    <div class="heatmap-wrap" data-heatmap-root="${idSuffix}">
+      <div class="heatmap-months" aria-hidden="true">
+        ${monthLabels.map((m) => `<span>${m}</span>`).join('')}
+      </div>
+      <div class="heatmap-grid" role="grid" aria-label="2026 contribution calendar">
+        ${weeksHtml}
+      </div>
+      <div class="heatmap-footer">
+        <span class="tabular" data-heatmap-readout="${idSuffix}">
+          Hover or focus any day to inspect · ${calendar.activeDays} active days in ${calendar.year}
+        </span>
+        <span class="heatmap-legend" aria-hidden="true">
+          <span>Less</span>
+          <span class="legend-swatch" style="background: var(--heat-0)"></span>
+          <span class="legend-swatch" style="background: var(--heat-1)"></span>
+          <span class="legend-swatch" style="background: var(--heat-2)"></span>
+          <span class="legend-swatch" style="background: var(--heat-3)"></span>
+          <span class="legend-swatch" style="background: var(--heat-4)"></span>
+          <span>More</span>
+        </span>
+      </div>
+    </div>
+  `;
+}
+
+function wireHeatmapInteractions(root) {
+  root.querySelectorAll('.heatmap-wrap').forEach((wrap) => {
+    const id = wrap.getAttribute('data-heatmap-root');
+    const readout = wrap.querySelector(`[data-heatmap-readout="${id}"]`);
+    if (!readout) return;
+
+    const updateReadout = (cell) => {
+      const date = cell.getAttribute('data-date');
+      const count = Number(cell.getAttribute('data-count'));
+      if (!date) return;
+      readout.textContent = `${count} contribution${count === 1 ? '' : 's'} on ${formatDateReadable(date)}`;
+    };
+
+    wrap.addEventListener('mouseover', (e) => {
+      const cell = e.target.closest('.heatmap-cell[data-date]');
+      if (cell) updateReadout(cell);
+    });
+    wrap.addEventListener('focusin', (e) => {
+      const cell = e.target.closest('.heatmap-cell[data-date]');
+      if (cell) updateReadout(cell);
+    });
+  });
+}
+
+function renderSpecimenPreview() {
+  // Deterministic preview specimen on landing page using shared report-engine
+  const sampleDays = [];
+  const start = new Date(Date.UTC(2026, 0, 1));
+  const end = new Date(Date.UTC(2026, 11, 5));
+  let dayNum = 0;
+  while (start <= end) {
+    const iso = start.toISOString().slice(0, 10);
+    const active = (dayNum * 7 + start.getUTCDay()) % 5 !== 0;
+    const count = active ? ((dayNum * 13) % 14) + 1 : 0;
+    const level = count === 0 ? 0 : count >= 12 ? 4 : count >= 8 ? 3 : count >= 4 ? 2 : 1;
+    sampleDays.push({ date: iso, count, level });
+    start.setUTCDate(start.getUTCDate() + 1);
+    dayNum += 1;
+  }
+
+  const calendar = summarizeCalendar(sampleDays, 2026, '2026-12-05');
+  const languages = {
+    languages: [
+      { name: 'TypeScript', percentage: 48, color: '#3178c6' },
+      { name: 'Rust', percentage: 29, color: '#dea584' },
+      { name: 'Go', percentage: 15, color: '#00ADD8' },
+      { name: 'Python', percentage: 8, color: '#3572A5' },
+    ],
+    totalDistinct: 4,
+    primaryLanguage: 'TypeScript',
+  };
+  const repoStats = {
+    publicRepos: 48,
+    totalStars: 3777,
+    totalForks: 290,
+    activeRepos2026: 12,
+  };
+  const collaboration = { prs2026: 94, issues2026: 41, reviews2026: 63 };
+  const profile = { followers: 2840 };
+
+  const reportCard = computeReportCard({ calendar, languages, repoStats, collaboration, profile });
+  const archetype = determineArchetype({ calendar, languages, repoStats, collaboration, events: null });
+
+  els.landingSpecimen.innerHTML = `
+    <div class="specimen-top">
+      <div class="specimen-user">
+        <div class="avatar-circle">MC</div>
+        <div>
+          <strong style="display:block; font-family: var(--font-display); font-size: 1.15rem;">Maya Chen</strong>
+          <span class="mono choice-sub">@maya-chen · Sample 2026 Card</span>
+        </div>
+      </div>
+      <div class="grade-stamp tabular" aria-label="Overall Grade ${reportCard.overallGrade}">${reportCard.overallGrade}</div>
+    </div>
+
+    <div class="specimen-metrics">
+      <div class="metric-cell">
+        <span class="metric-val tabular">${calendar.totalContributions.toLocaleString('en-US')}</span>
+        <span class="metric-lbl">2026 contributions</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-val tabular">${calendar.longestStreak.length}d</span>
+        <span class="metric-lbl">Longest streak</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-val tabular">${calendar.activeDays}</span>
+        <span class="metric-lbl">Active days</span>
+      </div>
+    </div>
+
+    ${buildHeatmapHtml(calendar, 'specimen')}
+
+    <div class="specimen-subjects">
+      ${reportCard.subjects.map((s) => `
+        <div class="subject-line">
+          <span>${escapeHtml(s.label)}</span>
+          <span class="subject-grade tabular">${escapeHtml(s.grade)}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <p class="choice-sub" style="margin: 14px 0 0;">
+      Archetype: <strong style="color: var(--ink);">${escapeHtml(archetype.title)}</strong> · Ready to export at 1200×675, 1080×1080, or 1080×1920.
+    </p>
+  `;
+  wireHeatmapInteractions(els.landingSpecimen);
+}
+
+function setView(viewName) {
+  els.landingView.classList.toggle('hidden', viewName !== 'landing');
+  els.loadingView.classList.toggle('hidden', viewName !== 'loading');
+  els.resultsView.classList.toggle('hidden', viewName !== 'results');
+
+  const showResultNav = viewName === 'results';
+  els.headerSearchForm.classList.toggle('hidden', !showResultNav);
+  els.modeTabs.classList.toggle('hidden', !showResultNav);
+}
+
+function setTab(tabName) {
+  state.activeTab = tabName;
+  const isWrapped = tabName === 'wrapped';
+
+  els.tabWrapped.setAttribute('aria-selected', String(isWrapped));
+  els.tabReport.setAttribute('aria-selected', String(!isWrapped));
+  els.wrappedPanel.classList.toggle('hidden', !isWrapped);
+  els.reportPanel.classList.toggle('hidden', isWrapped);
+
+  if (!isWrapped && state.data) {
+    refreshSocialCard();
+  }
+  syncUrlParams();
+}
+
+function syncUrlParams() {
+  if (!state.data) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set('user', state.data.isSample ? `demo-${state.data.profile.login.split('-')[0]}` : state.data.profile.login);
+  url.searchParams.set('tab', state.activeTab);
+  window.history.replaceState({}, '', url.toString());
+}
+
+function renderStoryProgress() {
+  els.storyProgress.innerHTML = CHAPTER_LABELS.map((label, idx) => {
+    const cls = [
+      'story-step-btn',
+      idx === state.chapterIndex ? 'is-active' : '',
+      idx < state.chapterIndex ? 'is-done' : '',
+    ].filter(Boolean).join(' ');
+    return `
+      <button type="button" class="${cls}" data-chapter="${idx}" aria-label="Chapter ${idx + 1}: ${label}">
+        <span class="story-step-bar"></span>
+        <span class="story-step-name">${label}</span>
+      </button>
+    `;
+  }).join('');
+
+  els.storyCounter.textContent = `${state.chapterIndex + 1} / ${CHAPTER_LABELS.length}`;
+  els.prevChapterBtn.disabled = state.chapterIndex === 0;
+  els.nextChapterBtn.textContent = state.chapterIndex === CHAPTER_LABELS.length - 1
+    ? 'Open Report Card'
+    : 'Next Chapter';
+}
+
+function renderMonthlyBars(months, peakLabel) {
+  const maxVal = Math.max(1, ...months.map((m) => m.total));
+  return `
+    <div class="bar-chart" aria-label="Monthly contributions in 2026">
+      ${months.map((m) => {
+        const pct = Math.max(3, Math.round((m.total / maxVal) * 100));
+        const isPeak = m.label === peakLabel && m.total > 0;
+        return `
+          <div class="bar-col ${isPeak ? 'is-peak' : ''}" title="${m.label}: ${m.total} contributions">
+            <div class="bar-fill" style="height: ${pct}%"></div>
+            <span class="bar-lbl">${m.shortLabel}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderWeekdayRows(weekdays, peakLabel) {
+  const maxVal = Math.max(1, ...weekdays.map((w) => w.total));
+  return `
+    <div class="weekday-rows">
+      ${weekdays.map((w) => {
+        const pct = Math.round((w.total / maxVal) * 100);
+        const isPeak = w.label === peakLabel && w.total > 0;
+        return `
+          <div class="weekday-row ${isPeak ? 'is-peak' : ''}">
+            <span>${w.shortLabel}</span>
+            <div class="weekday-track"><div class="weekday-fill" style="width: ${pct}%"></div></div>
+            <span class="tabular" style="text-align:right; color: var(--muted);">${w.total}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderLanguageBreakdown(languages) {
+  if (!languages.languages.length) {
+    return '<p class="chapter-subtitle">No public repositories with detected primary languages yet.</p>';
+  }
+  return `
+    <div class="lang-bar" aria-hidden="true">
+      ${languages.languages.map((l) => `<div style="width: ${l.percentage}%; background: ${l.color};"></div>`).join('')}
+    </div>
+    <div class="lang-list">
+      ${languages.languages.map((l) => `
+        <div class="lang-item">
+          <span class="lang-name">
+            <span class="lang-dot" style="background: ${l.color};"></span>
+            <span>${escapeHtml(l.name)}</span>
+          </span>
+          <span class="tabular" style="color: var(--muted);">${l.percentage}%</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderRepoCards(repos) {
+  if (!repos.length) {
+    return '<p class="chapter-subtitle">No public repositories found on this account.</p>';
+  }
+  return `
+    <div class="repo-grid">
+      ${repos.map((r) => `
+        <a class="repo-card" href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <h3 class="repo-title">${escapeHtml(r.name)}</h3>
+            <p class="repo-desc">${escapeHtml(r.description || 'No description provided.')}</p>
+          </div>
+          <div class="repo-foot tabular">
+            ${r.language ? `<span>${escapeHtml(r.language)}</span>` : ''}
+            <span>★ ${r.stargazers_count.toLocaleString('en-US')}</span>
+            <span>⑂ ${r.forks_count.toLocaleString('en-US')}</span>
+          </div>
+        </a>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderStoryChapter() {
+  const d = state.data;
+  if (!d) return;
+
+  renderStoryProgress();
+  const idx = state.chapterIndex;
+  let html = '';
+
+  if (idx === 0) {
+    const joinedYear = d.profile.created_at ? new Date(d.profile.created_at).getUTCFullYear() : '—';
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 1 · ${d.year} Overview</p>
+        <h2 class="chapter-title">${escapeHtml(d.profile.name || d.profile.login)}’s year in code.</h2>
+        <p class="chapter-subtitle">
+          ${d.profile.bio ? escapeHtml(d.profile.bio) : `Shipping on GitHub since ${joinedYear}.`}
+        </p>
+      </div>
+      <div class="hero-stat-row">
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.calendar.totalContributions.toLocaleString('en-US')}</span>
+          <span class="stat-tile-lbl">Total ${d.year} contributions</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.calendar.activeDays} / ${d.calendar.elapsedDays}</span>
+          <span class="stat-tile-lbl">Active days (${d.calendar.activeRatePct}%)</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.calendar.decemberContributions}</span>
+          <span class="stat-tile-lbl">December contributions</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${joinedYear}</span>
+          <span class="stat-tile-lbl">On GitHub since</span>
+        </div>
+      </div>
+    `;
+  } else if (idx === 1) {
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 2 · Contribution Matrix</p>
+        <h2 class="chapter-title">${d.calendar.longestStreak.length}-day longest streak.</h2>
+        <p class="chapter-subtitle">
+          Peak output hit on ${formatDateReadable(d.calendar.bestDay.date)} with ${d.calendar.bestDay.count} contributions.
+          ${d.calendar.currentStreak.length > 0 ? `Current December streak: ${d.calendar.currentStreak.length} days.` : ''}
+        </p>
+      </div>
+      ${buildHeatmapHtml(d.calendar, 'chapter')}
+    `;
+  } else if (idx === 2) {
+    const scheduleText = d.events.totalSampled > 0
+      ? `Recent public activity leans ${d.events.scheduleWindow.toLowerCase()} (peak around ${formatHourUtc(d.events.peakHourUtc)}).`
+      : 'Not enough recent public events to estimate time-of-day windows.';
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 3 · Monthly &amp; Weekly Cadence</p>
+        <h2 class="chapter-title">${escapeHtml(d.calendar.busiestMonth.label)} was your loudest month.</h2>
+        <p class="chapter-subtitle">
+          You shipped ${d.calendar.busiestMonth.total.toLocaleString('en-US')} contributions in ${escapeHtml(d.calendar.busiestMonth.label)}, and ${escapeHtml(d.calendar.busiestWeekday.label)}s led your week. ${scheduleText}
+        </p>
+      </div>
+      <div class="two-col">
+        <div class="panel" style="background: var(--bg);">
+          <h3 class="panel-title">By Month (${d.year})</h3>
+          ${renderMonthlyBars(d.calendar.months, d.calendar.busiestMonth.label)}
+        </div>
+        <div class="panel" style="background: var(--bg);">
+          <h3 class="panel-title">By Weekday (${d.calendar.weekendSharePct}% weekend)</h3>
+          ${renderWeekdayRows(d.calendar.weekdays, d.calendar.busiestWeekday.label)}
+        </div>
+      </div>
+    `;
+  } else if (idx === 3) {
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 4 · Language Stack</p>
+        <h2 class="chapter-title">${escapeHtml(d.languages.primaryLanguage || 'Polyglot')} led the stack.</h2>
+        <p class="chapter-subtitle">
+          Across ${d.repoStats.activeRepos2026} repositories pushed in ${d.year}, you worked across ${d.languages.totalDistinct} distinct languages.
+        </p>
+      </div>
+      ${renderLanguageBreakdown(d.languages)}
+    `;
+  } else if (idx === 4) {
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 5 · Notable Repositories</p>
+        <h2 class="chapter-title">What you built and maintained.</h2>
+        <p class="chapter-subtitle">
+          Top public repositories ranked by ${d.year} activity and community stars.
+        </p>
+      </div>
+      ${renderRepoCards(d.repoStats.topRepos.slice(0, 4))}
+    `;
+  } else if (idx === 5) {
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 6 · Collaboration &amp; Reach</p>
+        <h2 class="chapter-title">${d.repoStats.totalStars.toLocaleString('en-US')} stars across public work.</h2>
+        <p class="chapter-subtitle">
+          Pull requests, issue triage, reviews, and community adoption across your GitHub account.
+        </p>
+      </div>
+      <div class="hero-stat-row">
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.collaboration.prs2026.toLocaleString('en-US')}</span>
+          <span class="stat-tile-lbl">PRs opened in ${d.year}</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.collaboration.issues2026.toLocaleString('en-US')}</span>
+          <span class="stat-tile-lbl">Issues opened in ${d.year}</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.repoStats.totalForks.toLocaleString('en-US')}</span>
+          <span class="stat-tile-lbl">Total forks</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-num tabular">${d.profile.followers.toLocaleString('en-US')}</span>
+          <span class="stat-tile-lbl">Followers</span>
+        </div>
+      </div>
+    `;
+  } else {
+    html = `
+      <div>
+        <p class="chapter-kicker">Chapter 7 · ${d.year} Verdict</p>
+        <h2 class="chapter-title">${escapeHtml(d.archetype.title)} · Grade ${escapeHtml(d.reportCard.overallGrade)}</h2>
+        <p class="chapter-subtitle">${escapeHtml(d.archetype.tagline)}</p>
+      </div>
+      <div class="hero-stat-row">
+        ${d.reportCard.subjects.slice(0, 4).map((s) => `
+          <div class="stat-tile">
+            <span class="stat-tile-num tabular" style="color: var(--accent);">${escapeHtml(s.grade)}</span>
+            <span class="stat-tile-lbl">${escapeHtml(s.label)} · ${s.score}/100</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  els.storyStage.innerHTML = html;
+  wireHeatmapInteractions(els.storyStage);
+}
+
+function renderDossier() {
+  const d = state.data;
+  if (!d) return;
+
+  els.dossierSection.innerHTML = `
+    <div class="section-heading-row" style="margin-top: 12px;">
+      <h2 class="section-heading">Full ${d.year} Summary</h2>
+      <span class="choice-sub">Complete annual ledger for @${escapeHtml(d.profile.login)}</span>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">52-Week Contribution Calendar</h3>
+      ${buildHeatmapHtml(d.calendar, 'dossier')}
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title">Monthly Activity</h3>
+        ${renderMonthlyBars(d.calendar.months, d.calendar.busiestMonth.label)}
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">Weekday Distribution</h3>
+        ${renderWeekdayRows(d.calendar.weekdays, d.calendar.busiestWeekday.label)}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title">Language Breakdown</h3>
+        ${renderLanguageBreakdown(d.languages)}
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">2026 Report Card Summary (${escapeHtml(d.reportCard.overallGrade)})</h3>
+        <p class="choice-sub" style="margin: 0 0 12px;">${escapeHtml(d.reportCard.remark)}</p>
+        <div class="weekday-rows">
+          ${d.reportCard.subjects.map((s) => `
+            <div class="weekday-row is-peak">
+              <span style="min-width: 105px;">${escapeHtml(s.label)}</span>
+              <div class="weekday-track"><div class="weekday-fill" style="width: ${s.score}%"></div></div>
+              <span class="rubric-grade tabular" style="text-align:right;">${escapeHtml(s.grade)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">Repositories Active &amp; Notable in ${d.year}</h3>
+      ${renderRepoCards(d.repoStats.topRepos)}
+    </div>
+  `;
+  wireHeatmapInteractions(els.dossierSection);
+}
+
+function renderRubricTable() {
+  const d = state.data;
+  if (!d) return;
+
+  els.rubricOverallGrade.textContent = d.reportCard.overallGrade;
+  els.rubricRemark.textContent = d.reportCard.remark;
+
+  els.rubricTableBody.innerHTML = d.reportCard.subjects.map((s) => `
+    <tr>
+      <td><strong>${escapeHtml(s.label)}</strong></td>
+      <td style="color: var(--muted);">${escapeHtml(s.detail)}</td>
+      <td class="num tabular">${s.score} / 100</td>
+      <td class="num rubric-grade tabular">${escapeHtml(s.grade)}</td>
+    </tr>
+  `).join('');
+}
+
+async function refreshSocialCard() {
+  if (!state.data) return;
+  const spec = CARD_FORMATS[state.cardOptions.format] || CARD_FORMATS.landscape;
+  els.canvasDimLabel.textContent = spec.label;
+  await renderSocialCard(els.reportCanvas, state.data, state.cardOptions);
+}
+
+function renderLoadedProfile(data) {
+  state.data = data;
+  state.chapterIndex = 0;
+
+  renderAvatarInto(els.resultAvatar, data.profile);
+  els.resultName.textContent = data.profile.name || data.profile.login;
+
+  const metaParts = [
+    `<a class="mono" href="${escapeHtml(data.profile.html_url)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(data.profile.login)}</a>`,
+    data.profile.company ? `<span>${escapeHtml(data.profile.company)}</span>` : '',
+    data.profile.location ? `<span>${escapeHtml(data.profile.location)}</span>` : '',
+    `<span class="source-badge">${
+      data.isSample
+        ? 'Offline 2026 Sample'
+        : data.source === 'graphql'
+          ? (data.collaboration.includesPrivate ? 'GraphQL · Public + Private' : 'GraphQL · Verified')
+          : 'Public GitHub Data'
+    }</span>`,
+  ].filter(Boolean);
+  els.resultMeta.innerHTML = metaParts.join('');
+
+  if (data.collaboration.searchLimited && !data.isSample) {
+    els.resultNotice.textContent = 'GitHub Search rate limit reached for PR/issue counts; showing fallback counts from recent public events. Add a Personal Access Token for exact full-year counts.';
+    els.resultNotice.classList.remove('hidden');
+  } else if (data.isSample) {
+    els.resultNotice.textContent = 'Viewing a sample 2026 profile. Enter any real GitHub username above to load live stats.';
+    els.resultNotice.classList.remove('hidden');
+  } else {
+    els.resultNotice.classList.add('hidden');
+  }
+
+  els.headerUsernameInput.value = data.profile.login;
+
+  renderStoryChapter();
+  renderDossier();
+  renderRubricTable();
+  setView('results');
+  setTab(state.activeTab);
+}
+
+async function loadUser(username, { tab = null } = {}) {
+  const trimmed = (username || '').trim().replace(/^@/, '');
+  if (!trimmed) return;
+
+  if (tab) state.activeTab = tab;
+  els.landingError.classList.add('hidden');
+  els.loadingHeading.textContent = `Fetching ${trimmed}’s 2026 GitHub ledger…`;
+  setView('loading');
+
+  const headers = {};
+  const token = els.tokenInput.value.trim();
+  if (token) {
+    headers['x-github-token'] = token;
+  }
+
+  try {
+    const res = await fetch(`/api/wrapped/${encodeURIComponent(trimmed)}?year=2026`, { headers });
+    const payload = await res.json();
+    if (!res.ok) {
+      throw new Error(payload.error || 'Could not load GitHub profile.');
+    }
+    renderLoadedProfile(payload);
+  } catch (err) {
+    setView('landing');
+    els.landingError.textContent = err.message || 'Unable to load that GitHub username.';
+    els.landingError.classList.remove('hidden');
+  }
+}
+
+function buildSharePostText() {
+  const d = state.data;
+  if (!d) return '';
+  const topLang = d.languages.primaryLanguage || 'code';
+  return [
+    `My ${d.year} GitHub Wrapped & Report Card (${d.reportCard.overallGrade}):`,
+    `• ${d.calendar.totalContributions.toLocaleString('en-US')} contributions across ${d.calendar.activeDays} days`,
+    `• ${d.calendar.longestStreak.length}-day longest streak (peak month: ${d.calendar.busiestMonth.label})`,
+    `• Top language: ${topLang} · Archetype: ${d.archetype.title}`,
+    `github.com/${d.profile.login}`,
+  ].join('\n');
+}
+
+function setShareFeedback(message) {
+  els.shareFeedback.textContent = message;
+  window.clearTimeout(setShareFeedback._timer);
+  setShareFeedback._timer = window.setTimeout(() => {
+    els.shareFeedback.textContent = '';
+  }, 4000);
+}
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Could not export PNG blob.'));
+    }, 'image/png');
+  });
+}
+
+function bindEvents() {
+  els.homeBtn.addEventListener('click', () => {
+    setView('landing');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('user');
+    url.searchParams.delete('tab');
+    window.history.replaceState({}, '', url.toString());
+  });
+
+  els.heroSearchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadUser(els.heroUsernameInput.value, { tab: 'wrapped' });
+  });
+
+  els.headerSearchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadUser(els.headerUsernameInput.value);
+  });
+
+  document.querySelectorAll('.preset-btn[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-preset');
+      els.heroUsernameInput.value = preset;
+      loadUser(preset, { tab: 'wrapped' });
+    });
+  });
+
+  els.tabWrapped.addEventListener('click', () => setTab('wrapped'));
+  els.tabReport.addEventListener('click', () => setTab('report'));
+  els.jumpReportBtn.addEventListener('click', () => setTab('report'));
+
+  els.copyLinkBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      els.copyLinkBtn.textContent = 'Link Copied';
+      window.setTimeout(() => { els.copyLinkBtn.textContent = 'Copy Share Link'; }, 2000);
+    } catch {
+      els.copyLinkBtn.textContent = 'Copy Failed';
+    }
+  });
+
+  els.storyProgress.addEventListener('click', (e) => {
+    const btn = e.target.closest('.story-step-btn[data-chapter]');
+    if (!btn) return;
+    state.chapterIndex = Number(btn.getAttribute('data-chapter'));
+    renderStoryChapter();
+  });
+
+  els.prevChapterBtn.addEventListener('click', () => {
+    if (state.chapterIndex > 0) {
+      state.chapterIndex -= 1;
+      renderStoryChapter();
+    }
+  });
+
+  els.nextChapterBtn.addEventListener('click', () => {
+    if (state.chapterIndex < CHAPTER_LABELS.length - 1) {
+      state.chapterIndex += 1;
+      renderStoryChapter();
+    } else {
+      setTab('report');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!state.data || state.activeTab !== 'wrapped') return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' && state.chapterIndex < CHAPTER_LABELS.length - 1) {
+      state.chapterIndex += 1;
+      renderStoryChapter();
+    } else if (e.key === 'ArrowLeft' && state.chapterIndex > 0) {
+      state.chapterIndex -= 1;
+      renderStoryChapter();
+    }
+  });
+
+  els.formatPicker.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-format]');
+    if (!btn) return;
+    state.cardOptions.format = btn.getAttribute('data-format');
+    els.formatPicker.querySelectorAll('[data-format]').forEach((b) => {
+      b.classList.toggle('is-selected', b === btn);
+    });
+    refreshSocialCard();
+  });
+
+  els.themePicker.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-theme]');
+    if (!btn) return;
+    state.cardOptions.theme = btn.getAttribute('data-theme');
+    els.themePicker.querySelectorAll('[data-theme]').forEach((b) => {
+      b.classList.toggle('is-selected', b === btn);
+    });
+    refreshSocialCard();
+  });
+
+  [
+    [els.toggleHeatmap, 'showHeatmap'],
+    [els.toggleImpact, 'showImpact'],
+    [els.toggleTagline, 'showTagline'],
+  ].forEach(([checkbox, key]) => {
+    checkbox.addEventListener('change', () => {
+      state.cardOptions[key] = checkbox.checked;
+      refreshSocialCard();
+    });
+  });
+
+  els.downloadPngBtn.addEventListener('click', async () => {
+    if (!state.data) return;
+    try {
+      await refreshSocialCard();
+      const blob = await canvasToPngBlob(els.reportCanvas);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `github-wrapped-${state.data.year}-${state.data.profile.login}-${state.cardOptions.format}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setShareFeedback('Downloaded high-resolution PNG card.');
+    } catch {
+      setShareFeedback('PNG export failed in this browser.');
+    }
+  });
+
+  els.copyImageBtn.addEventListener('click', async () => {
+    if (!state.data) return;
+    try {
+      await refreshSocialCard();
+      const blob = await canvasToPngBlob(els.reportCanvas);
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        setShareFeedback('Card image copied to clipboard. Paste straight into X, LinkedIn, or Slack.');
+      } else {
+        setShareFeedback('Image clipboard not supported here—use Download PNG instead.');
+      }
+    } catch {
+      setShareFeedback('Clipboard permission blocked—use Download PNG instead.');
+    }
+  });
+
+  els.copyTextBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(buildSharePostText());
+      setShareFeedback('Post caption copied to clipboard.');
+    } catch {
+      setShareFeedback('Could not copy text to clipboard.');
+    }
+  });
+
+  els.shareXBtn.addEventListener('click', () => {
+    const text = buildSharePostText();
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setShareFeedback('Opened X post composer (attach your downloaded PNG card!).');
+  });
+
+  els.shareLinkedInBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(buildSharePostText());
+    } catch {
+      // Ignore clipboard failure
+    }
+    const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(buildSharePostText())}`;
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    setShareFeedback('Opened LinkedIn composer & copied post text to clipboard.');
+  });
+}
+
+function init() {
+  renderSpecimenPreview();
+  bindEvents();
+
+  const params = new URLSearchParams(window.location.search);
+  const initialUser = params.get('user');
+  const initialTab = params.get('tab') === 'report' ? 'report' : 'wrapped';
+  if (initialUser) {
+    els.heroUsernameInput.value = initialUser;
+    loadUser(initialUser, { tab: initialTab });
+  }
+}
+
+init();

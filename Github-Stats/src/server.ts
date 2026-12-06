@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import 'dotenv/config';
+import { fileURLToPath } from 'node:url';
 import { fetchStreakData, fetchUserStatsData, fetchLanguagesData } from './fetcher/github.js';
 import { renderStreakCard } from './cards/streak-card.js';
 import { renderStatsCard } from './cards/stats-card.js';
@@ -15,9 +16,11 @@ import { getOrSetCache } from './utils/cache.js';
 import { CardOptions } from './types.js';
 import { themes } from './themes/index.js';
 import { renderPlaygroundHtml } from './views/playground.js';
+import { GitHubServiceError, getWrappedData } from './github-service.mjs';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const WRAPPED_PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 
 // Helper to set image headers with edge caching
 function sendSvg(res: Response, svg: string, cacheTtlSeconds: number = 14400) {
@@ -289,6 +292,73 @@ const trophyHandler = async (req: Request, res: Response) => {
 
 app.get('/api/trophies', trophyHandler);
 app.get('/api/trophy', trophyHandler);
+
+/**
+ * GET /api/wrapped/:username - Annual story and share-card data
+ */
+app.get('/api/wrapped/:username', async (req: Request, res: Response) => {
+  const requestedYear = Number(req.query.year) || 2026;
+  const year = requestedYear >= 2015 && requestedYear <= 2026 ? requestedYear : 2026;
+  const token = req.get('x-github-token')?.trim() || null;
+
+  try {
+    const data = await getWrappedData(req.params.username, { year, token });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(data);
+  } catch (error) {
+    if (error instanceof GitHubServiceError) {
+      res.status(error.statusCode).json({ error: error.message, code: error.code });
+      return;
+    }
+    console.error('Wrapped API error:', error);
+    res.status(500).json({ error: 'Unexpected server error.', code: 'INTERNAL_ERROR' });
+  }
+});
+
+/**
+ * GET /api/avatar - Same-origin proxy for GitHub profile images used by PNG export
+ */
+app.get('/api/avatar', async (req: Request, res: Response) => {
+  const rawUrl = req.query.url;
+  if (typeof rawUrl !== 'string' || !rawUrl) {
+    res.status(400).json({ error: 'Missing avatar url parameter.' });
+    return;
+  }
+
+  let avatarUrl: URL;
+  try {
+    avatarUrl = new URL(rawUrl);
+  } catch {
+    res.status(400).json({ error: 'Invalid avatar URL.' });
+    return;
+  }
+
+  if (avatarUrl.protocol !== 'https:' || avatarUrl.hostname !== 'avatars.githubusercontent.com') {
+    res.status(403).json({ error: 'Only avatars.githubusercontent.com URLs are permitted.' });
+    return;
+  }
+
+  try {
+    const upstream = await fetch(avatarUrl, {
+      headers: { 'User-Agent': 'GitHub-Stats-Cards/1.0' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!upstream.ok) {
+      res.status(502).json({ error: 'Failed to fetch avatar.' });
+      return;
+    }
+
+    const contentType = upstream.headers.get('content-type') || 'image/png';
+    const image = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(image);
+  } catch {
+    res.status(502).json({ error: 'Avatar proxy timed out.' });
+  }
+});
+
+app.use('/wrapped', express.static(WRAPPED_PUBLIC_DIR, { index: 'index.html' }));
 
 /**
  * Interactive Preview Playground UI

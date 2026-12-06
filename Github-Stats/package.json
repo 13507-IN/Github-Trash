@@ -18,7 +18,7 @@
     "prepublishOnly": "npm run build && npm test",
     "start": "node dist/server.js",
     "generate": "tsx src/cli/index.ts",
-    "test": "tsx test/streak-calc.test.ts"
+    "test": "tsx test/streak-calc.test.ts && node --test test/wrapped-report-engine.test.mjs && tsx --test test/wrapped-api.test.ts"
   },
   "repository": {
     "type": "git",

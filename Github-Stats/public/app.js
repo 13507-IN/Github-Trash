@@ -885,10 +885,21 @@ async function loadUser(username, { tab = null } = {}) {
       throw new Error(payload.error || 'Could not load GitHub profile.');
     }
     renderLoadedProfile(payload);
+    trackEvent('wrapped_load', { sample: Boolean(payload.isSample) });
   } catch (err) {
     setView('landing');
     els.landingError.textContent = err.message || 'Unable to load that GitHub username.';
     els.landingError.classList.remove('hidden');
+  }
+}
+
+function trackEvent(name, properties = undefined) {
+  if (typeof window.va !== 'function') return;
+  try {
+    if (properties) window.va('event', { name, data: properties });
+    else window.va('event', { name });
+  } catch {
+    // Ignore analytics errors
   }
 }
 
@@ -1096,6 +1107,7 @@ function bindEvents() {
       await refreshSocialCard();
       const blob = await canvasToPngBlob(els.reportCanvas);
       triggerPngDownload(blob);
+      trackEvent('wrapped_download_png', { format: state.cardOptions.format });
       setShareFeedback('Downloaded high-resolution PNG card.');
     } catch {
       setShareFeedback('PNG export failed in this browser.');
@@ -1114,6 +1126,7 @@ function bindEvents() {
         url: getWrappedShareUrl(),
         files: [file],
       });
+      trackEvent('wrapped_native_share', { format: state.cardOptions.format });
       setShareFeedback('Shared card image and wrapped link.');
     } catch (err) {
       if (err?.name !== 'AbortError') {
@@ -1126,6 +1139,7 @@ function bindEvents() {
     if (!state.data) return;
     try {
       const result = await copyCardImageForShare({ skipRefresh: false });
+      trackEvent('wrapped_copy_image', { copied: result.copied });
       if (result.copied) {
         setShareFeedback('Card image copied to clipboard. Paste straight into X, LinkedIn, or Slack.');
       } else {
@@ -1156,6 +1170,7 @@ function bindEvents() {
     }
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
+    trackEvent('wrapped_share_x', { format: state.cardOptions.format });
     setShareFeedback(
       prep.copied
         ? 'Opened X with your /wrapped link and copied the PNG card — press Ctrl+V (Cmd+V) in X to attach it.'
@@ -1174,6 +1189,7 @@ function bindEvents() {
     }
     const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
     window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    trackEvent('wrapped_share_linkedin', { format: state.cardOptions.format });
     setShareFeedback(
       prep.copied
         ? 'Opened LinkedIn with your /wrapped link and copied the PNG card — press Ctrl+V (Cmd+V) in the post box to attach it.'

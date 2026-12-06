@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0f14">
+  <meta name="theme-color" content="#0A0E14">
   <title>GitHub Wrapped 2026 &amp; Developer Report Card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,17 +154,60 @@
 
       <!-- TAB 1: WRAPPED STORY + FULL DOSSIER -->
       <div id="wrappedPanel" class="story-shell">
-        <div class="story-deck" aria-label="2026 Wrapped story chapters">
-          <div class="story-progress" id="storyProgress"></div>
-          <div class="story-stage" id="storyStage"></div>
-          <div class="story-controls">
-            <div class="story-nav-group">
-              <button type="button" class="btn btn-sm" id="prevChapterBtn">Previous</button>
-              <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">Next Chapter</button>
+        <section class="story-journey" id="storyJourney" aria-label="Scroll through the Wrapped story">
+          <div class="story-pinned-column">
+            <div class="story-deck">
+              <div class="story-progress" id="storyProgress" aria-label="Choose a story chapter"></div>
+              <div class="story-stage" id="storyStage" role="region" aria-label="Current Wrapped chapter" aria-live="polite" aria-atomic="true"></div>
+              <div class="story-controls">
+                <div class="story-nav-group">
+                  <button type="button" class="btn btn-sm" id="prevChapterBtn">Previous</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">Next Chapter</button>
+                </div>
+                <span class="story-counter tabular" id="storyCounter">1 of 7</span>
+              </div>
             </div>
-            <span class="story-counter tabular" id="storyCounter">1 / 7</span>
           </div>
-        </div>
+
+          <ol class="story-scroll-track" id="storyScrollTrack" aria-label="Story chapter summaries">
+            <li class="story-scroll-step is-active" data-chapter-step="0" aria-current="step">
+              <h2 class="story-scroll-title">Overview</h2>
+              <p>Your year at a glance: output, active days, and GitHub tenure.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="1">
+              <h2 class="story-scroll-title">Contribution Grid</h2>
+              <p>A year of daily activity, standout days, and your longest streak.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="2">
+              <h2 class="story-scroll-title">Rhythm</h2>
+              <p>Monthly and weekly patterns that shaped your coding year.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="3">
+              <h2 class="story-scroll-title">Languages</h2>
+              <p>The languages behind your public repositories.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="4">
+              <h2 class="story-scroll-title">Top Repos</h2>
+              <p>The projects that drew the most activity and community interest.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="5">
+              <h2 class="story-scroll-title">Collaboration</h2>
+              <p>Your public reach through contributions and community adoption.</p>
+            </li>
+            <li class="story-scroll-step" data-chapter-step="6">
+              <h2 class="story-scroll-title">Verdict</h2>
+              <p>Your year-end archetype, report-card grade, and share-ready summary.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story-finish" aria-labelledby="storyFinishTitle">
+          <div>
+            <h2 class="story-finish-title" id="storyFinishTitle">Your year, ready to share.</h2>
+            <p>Choose a social format, tune the details, and export your card.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="storyExportBtn">Export Social Card</button>
+        </section>
 
         <div class="dossier-section" id="dossierSection"></div>
       </div>
@@ -174,7 +217,7 @@
         <div class="studio-layout">
           <div class="canvas-stage">
             <div class="section-heading-row">
-              <h2 class="section-heading">2026 Shareable Report Card</h2>
+              <h2 class="section-heading" id="reportStudioHeading" tabindex="-1">2026 Shareable Report Card</h2>
               <span class="choice-sub tabular" id="canvasDimLabel">1200 × 675 px PNG</span>
             </div>
             <div class="canvas-frame">
@@ -207,10 +250,10 @@
               <div class="theme-grid" id="themePicker">
                 <button type="button" class="choice-btn is-selected" data-theme="obsidian">
                   <span class="theme-swatch-row">
-                    <span class="theme-dot" style="background: #3fb950;"></span>
-                    <strong>Obsidian Matrix</strong>
+                    <span class="theme-dot" style="background: #2DD4BF;"></span>
+                    <strong>Slate &amp; Mint Signal</strong>
                   </span>
-                  <span class="choice-sub">Dark slate &amp; emerald</span>
+                  <span class="choice-sub">Deep slate · signal mint</span>
                 </button>
                 <button type="button" class="choice-btn" data-theme="paper">
                   <span class="theme-swatch-row">

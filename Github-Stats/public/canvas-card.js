@@ -6,15 +6,15 @@ export const CARD_FORMATS = {
 
 export const CARD_THEMES = {
   obsidian: {
-    bg: '#0d1117',
-    surface: '#161b22',
-    surface2: '#1f2630',
-    border: 'rgba(240, 246, 252, 0.14)',
-    ink: '#f0f6fc',
-    muted: '#8b949e',
-    accent: '#3fb950',
-    accentInk: '#061409',
-    heat: ['#1c232d', '#0e4429', '#006d32', '#26a641', '#39d353'],
+    bg: '#0A0E14',
+    surface: '#111722',
+    surface2: '#0F2927',
+    border: '#1E293B',
+    ink: '#F8FAFC',
+    muted: '#94A3B8',
+    accent: '#2DD4BF',
+    accentInk: '#0A0E14',
+    heat: ['#111722', '#0F2927', '#115E59', '#14B8A6', '#2DD4BF'],
   },
   paper: {
     bg: '#f6f8fa',
@@ -177,9 +177,9 @@ function drawLanguageBar(ctx, languages, x, y, width, theme) {
   ctx.save();
   roundRect(ctx, x, y, width, barH, 5);
   ctx.clip();
-  for (const lang of languages) {
+  for (const [index, lang] of languages.entries()) {
     const segW = Math.max(4, (lang.percentage / 100) * width);
-    ctx.fillStyle = lang.color || theme.accent;
+    ctx.fillStyle = theme.heat[Math.min(index + 1, theme.heat.length - 1)];
     ctx.fillRect(curX, y, segW, barH);
     curX += segW + 2;
   }
@@ -192,14 +192,14 @@ function drawLanguageBar(ctx, languages, x, y, width, theme) {
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
 
-  for (const lang of languages.slice(0, 4)) {
+  for (const [index, lang] of languages.slice(0, 4).entries()) {
     const label = `${lang.name} ${lang.percentage}%`;
     const needed = 16 + ctx.measureText(label).width + 20;
     if (lx + needed > x + width + 10) break;
 
     ctx.beginPath();
     ctx.arc(lx + 5, ly, 5, 0, Math.PI * 2);
-    ctx.fillStyle = lang.color || theme.accent;
+    ctx.fillStyle = theme.heat[Math.min(index + 1, theme.heat.length - 1)];
     ctx.fill();
 
     ctx.fillStyle = theme.ink;

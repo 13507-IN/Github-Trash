@@ -19,6 +19,7 @@ const state = {
   data: null,
   activeTab: 'wrapped',
   chapterIndex: 0,
+  storyObserver: null,
   cardOptions: {
     format: 'landscape',
     theme: 'obsidian',
@@ -37,6 +38,7 @@ const els = {
   tabReport: document.getElementById('tabReport'),
 
   landingView: document.getElementById('landingView'),
+  heroTitle: document.getElementById('heroTitle'),
   heroSearchForm: document.getElementById('heroSearchForm'),
   heroUsernameInput: document.getElementById('heroUsernameInput'),
   heroSubmitBtn: document.getElementById('heroSubmitBtn'),
@@ -61,7 +63,11 @@ const els = {
   prevChapterBtn: document.getElementById('prevChapterBtn'),
   nextChapterBtn: document.getElementById('nextChapterBtn'),
   storyCounter: document.getElementById('storyCounter'),
+  storyScrollTrack: document.getElementById('storyScrollTrack'),
+  storyScrollSteps: document.querySelectorAll('.story-scroll-step[data-chapter-step]'),
+  storyExportBtn: document.getElementById('storyExportBtn'),
   dossierSection: document.getElementById('dossierSection'),
+  reportStudioHeading: document.getElementById('reportStudioHeading'),
 
   reportPanel: document.getElementById('reportPanel'),
   reportCanvas: document.getElementById('reportCanvas'),
@@ -275,6 +281,17 @@ function renderSpecimenPreview() {
 }
 
 function setView(viewName) {
+  const landingHeadingTag = viewName === 'landing' ? 'h1' : 'h2';
+  if (els.heroTitle.tagName.toLowerCase() !== landingHeadingTag) {
+    const replacement = document.createElement(landingHeadingTag);
+    for (const attribute of els.heroTitle.attributes) {
+      replacement.setAttribute(attribute.name, attribute.value);
+    }
+    while (els.heroTitle.firstChild) replacement.append(els.heroTitle.firstChild);
+    els.heroTitle.replaceWith(replacement);
+    els.heroTitle = replacement;
+  }
+
   els.landingView.classList.toggle('hidden', viewName !== 'landing');
   els.loadingView.classList.toggle('hidden', viewName !== 'loading');
   els.resultsView.classList.toggle('hidden', viewName !== 'results');
@@ -299,6 +316,17 @@ function setTab(tabName) {
   syncUrlParams();
 }
 
+function openReportStudio() {
+  setTab('report');
+  window.requestAnimationFrame(() => {
+    els.reportStudioHeading.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    els.reportStudioHeading.focus({ preventScroll: true });
+  });
+}
+
 function syncUrlParams() {
   if (!state.data) return;
   const url = new URL(window.location.href);
@@ -308,25 +336,93 @@ function syncUrlParams() {
 }
 
 function renderStoryProgress() {
-  els.storyProgress.innerHTML = CHAPTER_LABELS.map((label, idx) => {
-    const cls = [
-      'story-step-btn',
-      idx === state.chapterIndex ? 'is-active' : '',
-      idx < state.chapterIndex ? 'is-done' : '',
-    ].filter(Boolean).join(' ');
-    return `
-      <button type="button" class="${cls}" data-chapter="${idx}" aria-label="Chapter ${idx + 1}: ${label}">
+  if (!els.storyProgress.querySelector('.story-step-btn')) {
+    els.storyProgress.innerHTML = CHAPTER_LABELS.map((label, idx) => `
+      <button type="button" class="story-step-btn" data-chapter="${idx}" aria-label="Chapter ${idx + 1}: ${label}">
         <span class="story-step-bar"></span>
         <span class="story-step-name">${label}</span>
       </button>
-    `;
-  }).join('');
+    `).join('');
+  }
 
-  els.storyCounter.textContent = `${state.chapterIndex + 1} / ${CHAPTER_LABELS.length}`;
+  els.storyProgress.querySelectorAll('.story-step-btn[data-chapter]').forEach((button) => {
+    const idx = Number(button.getAttribute('data-chapter'));
+    button.classList.toggle('is-active', idx === state.chapterIndex);
+    button.classList.toggle('is-done', idx < state.chapterIndex);
+    if (idx === state.chapterIndex) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+
+  els.storyScrollSteps.forEach((step) => {
+    const idx = Number(step.getAttribute('data-chapter-step'));
+    step.classList.toggle('is-active', idx === state.chapterIndex);
+    if (idx === state.chapterIndex) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+  });
+
+  els.storyCounter.textContent = `Chapter ${state.chapterIndex + 1} of ${CHAPTER_LABELS.length}`;
   els.prevChapterBtn.disabled = state.chapterIndex === 0;
   els.nextChapterBtn.textContent = state.chapterIndex === CHAPTER_LABELS.length - 1
     ? 'Open Report Card'
     : 'Next Chapter';
+}
+
+function scrollToChapter(index) {
+  const target = els.storyScrollTrack.querySelector(`[data-chapter-step="${index}"]`);
+  if (!target) return;
+  const isNarrow = window.matchMedia('(max-width: 1040px)').matches;
+  target.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: isNarrow ? 'end' : 'center',
+  });
+}
+
+function navigateToChapter(index) {
+  const nextIndex = Math.max(0, Math.min(CHAPTER_LABELS.length - 1, index));
+  if (nextIndex === state.chapterIndex) {
+    scrollToChapter(nextIndex);
+    return;
+  }
+  state.chapterIndex = nextIndex;
+  renderStoryChapter();
+  scrollToChapter(nextIndex);
+}
+
+function updateStoryStickyOffset() {
+  const header = document.querySelector('.site-header');
+  const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 64;
+  document.documentElement.style.setProperty('--story-sticky-top', `${headerHeight + 12}px`);
+}
+
+function bindStoryScroll() {
+  if (!('IntersectionObserver' in window)) return;
+  if (state.storyObserver) state.storyObserver.disconnect();
+
+  const isNarrow = window.matchMedia('(max-width: 1040px)').matches;
+  state.storyObserver = new IntersectionObserver((entries) => {
+    if (!state.data || state.activeTab !== 'wrapped') return;
+    const visibleSteps = entries.filter((entry) => entry.isIntersecting);
+    if (!visibleSteps.length) return;
+
+    const focusY = isNarrow
+      ? window.innerHeight * 0.76
+      : window.innerHeight * 0.5;
+    const nearestStep = visibleSteps.reduce((nearest, entry) => {
+      const distance = Math.abs(entry.boundingClientRect.top + entry.boundingClientRect.height / 2 - focusY);
+      const nearestDistance = Math.abs(nearest.boundingClientRect.top + nearest.boundingClientRect.height / 2 - focusY);
+      return distance < nearestDistance ? entry : nearest;
+    });
+    const index = Number(nearestStep.target.getAttribute('data-chapter-step'));
+    if (Number.isInteger(index) && index !== state.chapterIndex) {
+      state.chapterIndex = index;
+      renderStoryChapter();
+    }
+  }, {
+    rootMargin: isNarrow ? '-64% 0px -16% 0px' : '-36% 0px -36% 0px',
+    threshold: 0,
+  });
+
+  els.storyScrollSteps.forEach((step) => state.storyObserver.observe(step));
 }
 
 function renderMonthlyBars(months, peakLabel) {
@@ -372,13 +468,13 @@ function renderLanguageBreakdown(languages) {
   }
   return `
     <div class="lang-bar" aria-hidden="true">
-      ${languages.languages.map((l) => `<div style="width: ${l.percentage}%; background: ${l.color};"></div>`).join('')}
+      ${languages.languages.map((l, index) => `<div data-tone="${index % 5}" style="width: ${l.percentage}%;"></div>`).join('')}
     </div>
     <div class="lang-list">
-      ${languages.languages.map((l) => `
+      ${languages.languages.map((l, index) => `
         <div class="lang-item">
           <span class="lang-name">
-            <span class="lang-dot" style="background: ${l.color};"></span>
+            <span class="lang-dot" data-tone="${index % 5}"></span>
             <span>${escapeHtml(l.name)}</span>
           </span>
           <span class="tabular" style="color: var(--muted);">${l.percentage}%</span>
@@ -402,8 +498,8 @@ function renderRepoCards(repos) {
           </div>
           <div class="repo-foot tabular">
             ${r.language ? `<span>${escapeHtml(r.language)}</span>` : ''}
-            <span>★ ${r.stargazers_count.toLocaleString('en-US')}</span>
-            <span>⑂ ${r.forks_count.toLocaleString('en-US')}</span>
+            <span>${r.stargazers_count.toLocaleString('en-US')} stars</span>
+            <span>${r.forks_count.toLocaleString('en-US')} forks</span>
           </div>
         </a>
       `).join('')}
@@ -423,7 +519,6 @@ function renderStoryChapter() {
     const joinedYear = d.profile.created_at ? new Date(d.profile.created_at).getUTCFullYear() : '—';
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 1 · ${d.year} Overview</p>
         <h2 class="chapter-title">${escapeHtml(d.profile.name || d.profile.login)}’s year in code.</h2>
         <p class="chapter-subtitle">
           ${d.profile.bio ? escapeHtml(d.profile.bio) : `Shipping on GitHub since ${joinedYear}.`}
@@ -451,7 +546,6 @@ function renderStoryChapter() {
   } else if (idx === 1) {
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 2 · Contribution Matrix</p>
         <h2 class="chapter-title">${d.calendar.longestStreak.length}-day longest streak.</h2>
         <p class="chapter-subtitle">
           Peak output hit on ${formatDateReadable(d.calendar.bestDay.date)} with ${d.calendar.bestDay.count} contributions.
@@ -466,7 +560,6 @@ function renderStoryChapter() {
       : 'Not enough recent public events to estimate time-of-day windows.';
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 3 · Monthly &amp; Weekly Cadence</p>
         <h2 class="chapter-title">${escapeHtml(d.calendar.busiestMonth.label)} was your loudest month.</h2>
         <p class="chapter-subtitle">
           You shipped ${d.calendar.busiestMonth.total.toLocaleString('en-US')} contributions in ${escapeHtml(d.calendar.busiestMonth.label)}, and ${escapeHtml(d.calendar.busiestWeekday.label)}s led your week. ${scheduleText}
@@ -486,7 +579,6 @@ function renderStoryChapter() {
   } else if (idx === 3) {
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 4 · Language Stack</p>
         <h2 class="chapter-title">${escapeHtml(d.languages.primaryLanguage || 'Polyglot')} led the stack.</h2>
         <p class="chapter-subtitle">
           Across ${d.repoStats.activeRepos2026} repositories pushed in ${d.year}, you worked across ${d.languages.totalDistinct} distinct languages.
@@ -497,7 +589,6 @@ function renderStoryChapter() {
   } else if (idx === 4) {
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 5 · Notable Repositories</p>
         <h2 class="chapter-title">What you built and maintained.</h2>
         <p class="chapter-subtitle">
           Top public repositories ranked by ${d.year} activity and community stars.
@@ -508,7 +599,6 @@ function renderStoryChapter() {
   } else if (idx === 5) {
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 6 · Collaboration &amp; Reach</p>
         <h2 class="chapter-title">${d.repoStats.totalStars.toLocaleString('en-US')} stars across public work.</h2>
         <p class="chapter-subtitle">
           Pull requests, issue triage, reviews, and community adoption across your GitHub account.
@@ -536,7 +626,6 @@ function renderStoryChapter() {
   } else {
     html = `
       <div>
-        <p class="chapter-kicker">Chapter 7 · ${d.year} Verdict</p>
         <h2 class="chapter-title">${escapeHtml(d.archetype.title)} · Grade ${escapeHtml(d.reportCard.overallGrade)}</h2>
         <p class="chapter-subtitle">${escapeHtml(d.archetype.tagline)}</p>
       </div>
@@ -551,6 +640,13 @@ function renderStoryChapter() {
     `;
   }
 
+  const hasPreviousChapter = els.storyStage.childElementCount > 0;
+  if (hasPreviousChapter) {
+    els.storyStage.classList.remove('is-entering');
+    void els.storyStage.offsetWidth;
+    els.storyStage.classList.add('is-entering');
+  }
+  els.storyStage.classList.toggle('is-overview', idx === 0);
   els.storyStage.innerHTML = html;
   wireHeatmapInteractions(els.storyStage);
 }
@@ -570,7 +666,7 @@ function renderDossier() {
       ${buildHeatmapHtml(d.calendar, 'dossier')}
     </div>
 
-    <div class="two-col">
+    <div class="two-col dossier-monthly-grid">
       <div class="panel">
         <h3 class="panel-title">Monthly Activity</h3>
         ${renderMonthlyBars(d.calendar.months, d.calendar.busiestMonth.label)}
@@ -581,7 +677,7 @@ function renderDossier() {
       </div>
     </div>
 
-    <div class="two-col">
+    <div class="two-col dossier-language-grid">
       <div class="panel">
         <h3 class="panel-title">Language Breakdown</h3>
         ${renderLanguageBreakdown(d.languages)}
@@ -761,7 +857,8 @@ function bindEvents() {
 
   els.tabWrapped.addEventListener('click', () => setTab('wrapped'));
   els.tabReport.addEventListener('click', () => setTab('report'));
-  els.jumpReportBtn.addEventListener('click', () => setTab('report'));
+  els.jumpReportBtn.addEventListener('click', openReportStudio);
+  els.storyExportBtn.addEventListener('click', openReportStudio);
 
   els.copyLinkBtn.addEventListener('click', async () => {
     try {
@@ -776,23 +873,18 @@ function bindEvents() {
   els.storyProgress.addEventListener('click', (e) => {
     const btn = e.target.closest('.story-step-btn[data-chapter]');
     if (!btn) return;
-    state.chapterIndex = Number(btn.getAttribute('data-chapter'));
-    renderStoryChapter();
+    navigateToChapter(Number(btn.getAttribute('data-chapter')));
   });
 
   els.prevChapterBtn.addEventListener('click', () => {
-    if (state.chapterIndex > 0) {
-      state.chapterIndex -= 1;
-      renderStoryChapter();
-    }
+    if (state.chapterIndex > 0) navigateToChapter(state.chapterIndex - 1);
   });
 
   els.nextChapterBtn.addEventListener('click', () => {
     if (state.chapterIndex < CHAPTER_LABELS.length - 1) {
-      state.chapterIndex += 1;
-      renderStoryChapter();
+      navigateToChapter(state.chapterIndex + 1);
     } else {
-      setTab('report');
+      openReportStudio();
     }
   });
 
@@ -800,11 +892,9 @@ function bindEvents() {
     if (!state.data || state.activeTab !== 'wrapped') return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.key === 'ArrowRight' && state.chapterIndex < CHAPTER_LABELS.length - 1) {
-      state.chapterIndex += 1;
-      renderStoryChapter();
+      navigateToChapter(state.chapterIndex + 1);
     } else if (e.key === 'ArrowLeft' && state.chapterIndex > 0) {
-      state.chapterIndex -= 1;
-      renderStoryChapter();
+      navigateToChapter(state.chapterIndex - 1);
     }
   });
 
@@ -905,6 +995,12 @@ function bindEvents() {
 function init() {
   renderSpecimenPreview();
   bindEvents();
+  updateStoryStickyOffset();
+  bindStoryScroll();
+  window.addEventListener('resize', () => {
+    updateStoryStickyOffset();
+    bindStoryScroll();
+  }, { passive: true });
 
   const params = new URLSearchParams(window.location.search);
   const initialUser = params.get('user');

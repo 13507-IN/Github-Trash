@@ -21,7 +21,7 @@
     </mask>
     <rect x="0" y="0" width="435" height="8" rx="4" fill="#21262d" />
     <g mask="url(#bar-mask)">
-      <rect x="0" y="0" width="173.565" height="8" fill="#f1e05a" /><rect x="173.565" y="0" width="151.38" height="8" fill="#3178c6" /><rect x="324.945" y="0" width="36.975" height="8" fill="#e34c26" /><rect x="361.92" y="0" width="33.06" height="8" fill="#3572A5" /><rect x="394.98" y="0" width="26.97" height="8" fill="#663399" /><rect x="421.95000000000005" y="0" width="10.875" height="8" fill="#4F5D95" />
+      <rect x="0" y="0" width="173.565" height="8" fill="#f1e05a" /><rect x="173.565" y="0" width="151.815" height="8" fill="#3178c6" /><rect x="325.38" y="0" width="36.975" height="8" fill="#e34c26" /><rect x="362.355" y="0" width="33.06" height="8" fill="#3572A5" /><rect x="395.415" y="0" width="26.97" height="8" fill="#663399" /><rect x="422.385" y="0" width="10.875" height="8" fill="#4F5D95" />
     </g>
   </g>
 
@@ -38,7 +38,7 @@
         <g transform="translate(0, 26)">
           <circle cx="5" cy="5" r="5" fill="#3178c6" />
           <text x="20" y="9" class="lang-name">TypeScript</text>
-          <text x="145" y="9" class="lang-pct">34.8%</text>
+          <text x="145" y="9" class="lang-pct">34.9%</text>
         </g>
         <g transform="translate(0, 52)">
           <circle cx="5" cy="5" r="5" fill="#e34c26" />

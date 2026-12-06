@@ -359,22 +359,31 @@ function syncUrlParams() {
   window.history.replaceState({}, '', url.toString());
 }
 
-function renderStoryProgress() {
+function renderStoryProgress(scrollProgress = null) {
   if (!els.storyProgress.querySelector('.story-step-btn')) {
     els.storyProgress.innerHTML = CHAPTER_LABELS.map((label, idx) => `
       <button type="button" class="story-step-btn" data-chapter="${idx}" aria-label="Chapter ${idx + 1}: ${label}">
-        <span class="story-step-bar"></span>
+        <span class="story-step-bar"><span class="story-step-fill"></span></span>
         <span class="story-step-name">${label}</span>
       </button>
     `).join('');
   }
 
+  const total = CHAPTER_LABELS.length;
   els.storyProgress.querySelectorAll('.story-step-btn[data-chapter]').forEach((button) => {
     const idx = Number(button.getAttribute('data-chapter'));
     button.classList.toggle('is-active', idx === state.chapterIndex);
     button.classList.toggle('is-done', idx < state.chapterIndex);
     if (idx === state.chapterIndex) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
+
+    let fill;
+    if (scrollProgress !== null) {
+      fill = Math.max(0, Math.min(1, scrollProgress * total - idx));
+    } else {
+      fill = idx <= state.chapterIndex ? 1 : 0;
+    }
+    button.style.setProperty('--step-fill', fill.toFixed(3));
   });
 
   els.storyScrollSteps.forEach((step) => {
@@ -392,9 +401,11 @@ function renderStoryProgress() {
 }
 
 const bitCanvas = createBitMatrixCanvas(els.storyBitCanvas, els.storyDeck);
-let lastDeckTopGap = -1;
+let lastControlsLift = -1;
+let scrollRafId = 0;
 
-function updateDeckGeometry() {
+function updateStoryScrollFrame() {
+  scrollRafId = 0;
   if (!els.storyJourney || !els.storyDeck) return;
   const isVisible = !els.resultsView.classList.contains('hidden') && state.activeTab === 'wrapped';
   if (!isVisible) {
@@ -403,37 +414,66 @@ function updateDeckGeometry() {
   }
 
   const rect = els.storyJourney.getBoundingClientRect();
-  const topGap = Math.max(0, Math.round(rect.top));
-  if (topGap !== lastDeckTopGap) {
-    lastDeckTopGap = topGap;
-    els.storyDeck.style.setProperty('--deck-top-gap', `${topGap}px`);
-    els.storyDeck.classList.toggle('is-fullscreen-pinned', topGap <= 2);
+  const controlsLift = Math.max(0, Math.round(rect.top));
+  if (controlsLift !== lastControlsLift) {
+    lastControlsLift = controlsLift;
+    els.storyDeck.style.setProperty('--controls-lift', `${controlsLift}px`);
+    els.storyDeck.classList.toggle('is-fullscreen-pinned', controlsLift <= 2);
   }
 
   const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
   bitCanvas.setActive(inViewport);
+
+  if (!state.data) return;
+
+  const stickyRange = Math.max(1, els.storyJourney.offsetHeight - window.innerHeight);
+  const progress = Math.max(0, Math.min(1, -rect.top / stickyRange));
+  const total = CHAPTER_LABELS.length;
+
+  // Update real-time scrubbed progress bars
+  els.storyProgress.querySelectorAll('.story-step-btn[data-chapter]').forEach((button) => {
+    const idx = Number(button.getAttribute('data-chapter'));
+    const fill = Math.max(0, Math.min(1, progress * total - idx));
+    button.style.setProperty('--step-fill', fill.toFixed(3));
+  });
+
+  if (performance.now() < state.programmaticScrollUntil) return;
+
+  const targetChapter = Math.min(total - 1, Math.floor(progress * total));
+  if (targetChapter !== state.chapterIndex) {
+    state.prevChapterIndex = state.chapterIndex;
+    state.chapterIndex = targetChapter;
+    renderStoryChapter(progress);
+  }
+}
+
+function scheduleStoryScrollUpdate() {
+  if (scrollRafId) return;
+  scrollRafId = window.requestAnimationFrame(updateStoryScrollFrame);
+}
+
+function updateDeckGeometry() {
+  updateStoryScrollFrame();
 }
 
 function scrollToChapter(index) {
   const journey = els.storyJourney;
-  const target = els.storyScrollTrack.querySelector(`[data-chapter-step="${index}"]`);
-  if (!journey || !target) return;
+  if (!journey) return;
 
   const journeyTop = window.scrollY + journey.getBoundingClientRect().top;
-  const maxStickyScroll = journeyTop + Math.max(0, journey.offsetHeight - window.innerHeight);
+  const stickyRange = Math.max(0, journey.offsetHeight - window.innerHeight);
+  const total = CHAPTER_LABELS.length;
 
   let destination;
-  if (index === 0) {
+  if (index <= 0) {
     destination = journeyTop;
-  } else if (index === CHAPTER_LABELS.length - 1) {
-    destination = maxStickyScroll;
+  } else if (index >= total - 1) {
+    destination = journeyTop + stickyRange;
   } else {
-    const stepTop = journeyTop + target.offsetTop;
-    const centered = stepTop + target.offsetHeight / 2 - window.innerHeight / 2;
-    destination = Math.max(journeyTop, Math.min(maxStickyScroll, centered));
+    destination = journeyTop + ((index + 0.35) / total) * stickyRange;
   }
 
-  state.programmaticScrollUntil = performance.now() + 750;
+  state.programmaticScrollUntil = performance.now() + 700;
   window.scrollTo({
     top: destination,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -453,33 +493,7 @@ function navigateToChapter(index) {
 }
 
 function bindStoryScroll() {
-  if (!('IntersectionObserver' in window)) return;
-  if (state.storyObserver) state.storyObserver.disconnect();
-
-  state.storyObserver = new IntersectionObserver((entries) => {
-    if (!state.data || state.activeTab !== 'wrapped') return;
-    if (performance.now() < state.programmaticScrollUntil) return;
-    const visibleSteps = entries.filter((entry) => entry.isIntersecting);
-    if (!visibleSteps.length) return;
-
-    const focusY = window.innerHeight * 0.5;
-    const nearestStep = visibleSteps.reduce((nearest, entry) => {
-      const distance = Math.abs(entry.boundingClientRect.top + entry.boundingClientRect.height / 2 - focusY);
-      const nearestDistance = Math.abs(nearest.boundingClientRect.top + nearest.boundingClientRect.height / 2 - focusY);
-      return distance < nearestDistance ? entry : nearest;
-    });
-    const index = Number(nearestStep.target.getAttribute('data-chapter-step'));
-    if (Number.isInteger(index) && index !== state.chapterIndex) {
-      state.prevChapterIndex = state.chapterIndex;
-      state.chapterIndex = index;
-      renderStoryChapter();
-    }
-  }, {
-    rootMargin: '-35% 0px -35% 0px',
-    threshold: 0,
-  });
-
-  els.storyScrollSteps.forEach((step) => state.storyObserver.observe(step));
+  // Scroll progress is driven smoothly in updateStoryScrollFrame via rAF
 }
 
 function renderMonthlyBars(months, peakLabel) {
@@ -564,11 +578,11 @@ function renderRepoCards(repos) {
   `;
 }
 
-function renderStoryChapter() {
+function renderStoryChapter(scrollProgress = null) {
   const d = state.data;
   if (!d) return;
 
-  renderStoryProgress();
+  renderStoryProgress(scrollProgress);
   const idx = state.chapterIndex;
   const kicker = CHAPTER_KICKERS[idx] || `CH 0${idx + 1}`;
   let html = '';
@@ -708,8 +722,6 @@ function renderStoryChapter() {
     `;
   }
 
-  els.storyStage.classList.remove('is-entering');
-  void els.storyStage.offsetWidth;
   els.storyStage.classList.add('is-entering');
   els.storyStage.classList.toggle('is-overview', idx === 0);
   els.storyStage.innerHTML = html;
@@ -1177,12 +1189,8 @@ function init() {
   }
   bindEvents();
   updateDeckGeometry();
-  bindStoryScroll();
-  window.addEventListener('scroll', updateDeckGeometry, { passive: true });
-  window.addEventListener('resize', () => {
-    updateDeckGeometry();
-    bindStoryScroll();
-  }, { passive: true });
+  window.addEventListener('scroll', scheduleStoryScrollUpdate, { passive: true });
+  window.addEventListener('resize', scheduleStoryScrollUpdate, { passive: true });
 
   const params = new URLSearchParams(window.location.search);
   const initialUser = params.get('user');

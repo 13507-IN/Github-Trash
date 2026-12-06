@@ -13,7 +13,7 @@ export function renderPlaygroundHtml(): string {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9A%A1</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%230B1120' stroke='%23334155' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2.3' stroke='%23E2E8F0' stroke-width='1.7'/%3E%3Cpath d='M9 11.5V20.5' stroke='%23475569' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='6.5' y='20.5' width='5' height='5' rx='1.2' fill='%23115E59'/%3E%3Crect x='13.5' y='20.5' width='5' height='5' rx='1.2' fill='%2314B8A6'/%3E%3Crect x='20.5' y='20.5' width='5' height='5' rx='1.2' fill='%232DD4BF'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1.2' fill='%232DD4BF'/%3E%3Crect x='20.5' y='13.5' width='5' height='5' rx='1.2' fill='%236366F1'/%3E%3Crect x='20.5' y='6.5' width='5' height='5' rx='1.2' fill='%2338BDF8'/%3E%3C/svg%3E">
   
   <!-- Modern Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,14 +108,19 @@ export function renderPlaygroundHtml(): string {
       text-decoration: none;
     }
     .nav-brand-icon {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 15px var(--primary-glow);
+      flex-shrink: 0;
+      box-shadow: 0 4px 18px rgba(45, 212, 191, 0.14);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-brand:hover .nav-brand-icon {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(45, 212, 191, 0.24);
     }
     .nav-actions {
       display: flex;
@@ -715,7 +720,19 @@ export function renderPlaygroundHtml(): string {
   <!-- Sticky Modern Navbar -->
   <nav class="navbar">
     <a href="#" class="nav-brand">
-      <div class="nav-brand-icon">&#x26A1;</div>
+      <div class="nav-brand-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="#0B1120" stroke="#334155" stroke-width="1.5" />
+          <circle cx="9" cy="9" r="2.3" stroke="#E2E8F0" stroke-width="1.7" />
+          <path d="M9 11.5V20.5" stroke="#475569" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="6.5" y="20.5" width="5" height="5" rx="1.2" fill="#115E59" />
+          <rect x="13.5" y="20.5" width="5" height="5" rx="1.2" fill="#14B8A6" />
+          <rect x="20.5" y="20.5" width="5" height="5" rx="1.2" fill="#2DD4BF" />
+          <rect x="13.5" y="13.5" width="5" height="5" rx="1.2" fill="#2DD4BF" />
+          <rect x="20.5" y="13.5" width="5" height="5" rx="1.2" fill="#6366F1" />
+          <rect x="20.5" y="6.5" width="5" height="5" rx="1.2" fill="#38BDF8" />
+        </svg>
+      </div>
       <span>GitHub Experience Suite</span>
     </a>
     <div class="nav-actions">

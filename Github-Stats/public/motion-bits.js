@@ -1,10 +1,10 @@
 const BIT_GLYPHS = '01▓▒░▪▫';
 const HEAT_COLORS = [
-  'rgba(30, 41, 59, 0.34)',
-  'rgba(15, 41, 39, 0.85)',
-  'rgba(17, 94, 89, 0.78)',
-  'rgba(20, 184, 166, 0.72)',
-  'rgba(45, 212, 191, 0.82)',
+  'rgba(37, 35, 56, 0.36)',
+  'rgba(6, 78, 59, 0.85)',
+  'rgba(6, 214, 160, 0.72)',
+  'rgba(255, 77, 109, 0.76)',
+  'rgba(255, 209, 102, 0.88)',
 ];
 
 const activeDecodeFrames = new WeakMap();
@@ -324,7 +324,7 @@ export function createBitMatrixCanvas(canvas, deckEl) {
     if (prefersReducedMotion()) return;
     const cx = width * 0.5;
     const cy = height * 0.42;
-    const palette = ['#2DD4BF', '#14B8A6', '#99F6E4', '#FBBF24'];
+    const palette = ['#FFD166', '#FF4D6D', '#06D6A0', '#FAF8F5'];
     const now = performance.now();
 
     for (let i = 0; i < 48; i += 1) {

@@ -4,602 +4,745 @@ export function renderPlaygroundHtml(): string {
   const themeList = Object.entries(themes);
 
   return `<!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Experience Suite &bull; Next-Gen Profile Engine</title>
+  <meta name="theme-color" content="#08080C">
+  <title>GitHub Stats Studio &amp; Profile Cards</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%2308080C' stroke='%233A3752' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2.3' stroke='%23FAF8F5' stroke-width='1.7'/%3E%3Cpath d='M9 11.5V20.5' stroke='%236B6782' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='6.5' y='20.5' width='5' height='5' rx='1.2' fill='%2306D6A0'/%3E%3Crect x='13.5' y='20.5' width='5' height='5' rx='1.2' fill='%2306D6A0'/%3E%3Crect x='20.5' y='20.5' width='5' height='5' rx='1.2' fill='%23FFD166'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1.2' fill='%23FF4D6D'/%3E%3Crect x='20.5' y='13.5' width='5' height='5' rx='1.2' fill='%23FF4D6D'/%3E%3Crect x='20.5' y='6.5' width='5' height='5' rx='1.2' fill='%23FFD166'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%230B1120' stroke='%23334155' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2.3' stroke='%23E2E8F0' stroke-width='1.7'/%3E%3Cpath d='M9 11.5V20.5' stroke='%23475569' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='6.5' y='20.5' width='5' height='5' rx='1.2' fill='%23115E59'/%3E%3Crect x='13.5' y='20.5' width='5' height='5' rx='1.2' fill='%2314B8A6'/%3E%3Crect x='20.5' y='20.5' width='5' height='5' rx='1.2' fill='%232DD4BF'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1.2' fill='%232DD4BF'/%3E%3Crect x='20.5' y='13.5' width='5' height='5' rx='1.2' fill='%236366F1'/%3E%3Crect x='20.5' y='6.5' width='5' height='5' rx='1.2' fill='%2338BDF8'/%3E%3C/svg%3E">
-  
-  <!-- Modern Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  
-  <!-- CDN Libraries: Three.js for 3D Motion, Canvas Confetti for Celebration -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <style>
     :root {
-      --bg: #030712;
-      --surface: rgba(17, 24, 39, 0.72);
-      --surface-elevated: rgba(31, 41, 55, 0.78);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(99, 102, 241, 0.45);
-      --primary: #6366f1;
-      --primary-glow: rgba(99, 102, 241, 0.35);
-      --accent: #10b981;
-      --cyan: #06b6d4;
-      --rose: #f43f5e;
-      --text: #f9fafb;
-      --text-muted: #9ca3af;
-      --code-bg: rgba(3, 7, 18, 0.95);
+      color-scheme: dark;
+      --bg: #08080C;
+      --surface: #12121A;
+      --surface-2: #1A1826;
+      --surface-hover: #211F30;
+      --border: #252338;
+      --border-strong: #3E3A59;
+      --ink: #FAF8F5;
+      --muted: #A6A3B8;
+
+      /* Coolors 3-Color High-Contrast Trio */
+      --accent: #FFD166;
+      --accent-strong: #F4BE42;
+      --accent-ink: #08080C;
+      --accent-2: #FF4D6D;
+      --accent-3: #06D6A0;
+
+      --font-display: 'Syne', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --margin: clamp(1rem, 2.5vw, 2.25rem);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
     }
 
     html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
       overflow-x: clip;
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
       max-width: 100%;
+      background: var(--bg);
+      color: var(--ink);
       overflow-x: clip;
-      position: relative;
     }
 
-    /* 3D WebGL Background Canvas */
-    #webgl-canvas {
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Subtle architectural bit-grid texture in hero background */
+    .page-grid-bg {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.9;
-    }
-
-    /* Subtle ambient radial glow orbs */
-    .ambient-glow {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(120px);
+      inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.28;
-      transition: all 1s ease;
+      background-image:
+        radial-gradient(rgba(255, 209, 102, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(255, 77, 109, 0.06) 1px, transparent 1px);
+      background-size: 30px 30px, 60px 60px;
+      background-position: 0 0, 15px 15px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 100%);
     }
-    .glow-1 { top: -10%; left: 10%; width: 550px; height: 550px; background: radial-gradient(circle, #4f46e5, transparent 70%); }
-    .glow-2 { bottom: 15%; right: 5%; width: 600px; height: 600px; background: radial-gradient(circle, #06b6d4, transparent 70%); }
-    .glow-3 { top: 45%; left: 35%; width: 450px; height: 450px; background: radial-gradient(circle, #10b981, transparent 70%); }
 
-    /* Top Navigation Bar */
-    .navbar {
+    /* Unified Header */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      width: 100%;
-      background: rgba(3, 7, 18, 0.75);
-      backdrop-filter: blur(20px);
+      z-index: 40;
+      background: rgba(8, 8, 12, 0.92);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    .nav-brand {
+
+    .header-inner {
+      padding-inline: var(--margin);
+      max-width: 1480px;
+      margin-inline: auto;
+      min-height: 64px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      color: #fff;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .nav-brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+
+    .brand-icon {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
-      box-shadow: 0 4px 18px rgba(45, 212, 191, 0.14);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 180ms var(--ease-expo);
     }
-    .nav-brand:hover .nav-brand-icon {
+
+    .brand:hover .brand-icon {
       transform: translateY(-1px);
-      box-shadow: 0 6px 22px rgba(45, 212, 191, 0.24);
     }
-    .nav-actions {
+
+    .header-nav {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .audio-toggle-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .audio-toggle-btn:hover {
-      border-color: var(--cyan);
-      color: #fff;
-    }
-    .audio-bars {
+
+    .nav-pill-group {
       display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-    .audio-bar {
-      width: 2.5px;
-      background: var(--cyan);
-      border-radius: 1px;
-      animation: soundWave 1.2s ease-in-out infinite alternate;
-    }
-    .audio-bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
-    .audio-bar:nth-child(2) { height: 10px; animation-delay: 0.3s; }
-    .audio-bar:nth-child(3) { height: 7px; animation-delay: 0.2s; }
-    .audio-muted .audio-bar { animation: none; height: 3px; background: var(--text-muted); }
-    @keyframes soundWave {
-      0% { height: 3px; }
-      100% { height: 12px; }
-    }
-
-    .nav-link-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .nav-link-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .container {
-      position: relative;
-      z-index: 10;
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 40px 24px 100px;
-    }
-
-    /* Hero Header */
-    header {
-      text-align: center;
-      margin-bottom: 45px;
-    }
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(12px);
-      border-radius: 9999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 18px;
-      box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .badge-pill:hover {
-      border-color: var(--cyan);
-      transform: translateY(-2px);
-    }
-    .badge-dot {
-      width: 8px;
-      height: 8px;
-      flex-shrink: 0;
-      background: var(--cyan);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--cyan);
-      animation: pulseDot 2s infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    h1 {
-      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #06b6d4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      font-size: clamp(1rem, 2vw, 1.25rem);
-      color: var(--text-muted);
-      max-width: 760px;
-      margin: 0 auto 30px;
-      line-height: 1.6;
-    }
-
-    /* Glassmorphism Control Console */
-    .studio-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(24px) saturate(190%);
-      border-radius: 24px;
-      padding: 30px;
-      margin-bottom: 45px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: border-color 0.3s;
-    }
-    .studio-panel:hover {
-      border-color: rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
     }
 
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .panel-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #fff;
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
     }
 
-    .grid-form {
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.is-active {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent-2);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 100ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn.is-copied {
+      border-color: var(--accent-3);
+      background: rgba(6, 214, 160, 0.12);
+      color: var(--accent-3);
+    }
+
+    /* Main Shell */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      padding-inline: var(--margin);
+      max-width: 1480px;
+      margin-inline: auto;
+      padding-block: clamp(1.75rem, 3.2vw, 3rem) 4.5rem;
+    }
+
+    /* Hero + Studio Workbench Header */
+    .hero-band {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(1.75rem, 4vw, 4rem);
+      align-items: end;
+      padding-top: clamp(0.75rem, 2vw, 1.5rem);
+      padding-bottom: clamp(2.25rem, 4vw, 3.5rem);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+      overflow: hidden;
     }
 
-    .input-group {
+    .hero-watermark {
+      position: absolute;
+      top: -14px;
+      left: -6px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(4.5rem, 11vw, 9.5rem);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      opacity: 0.045;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 14px;
+    }
+
+    .hero-kicker::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: var(--accent-2);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4.6vw, 3.85rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin: 0 0 18px;
+      max-width: 15ch;
+      color: var(--ink);
+    }
+
+    .serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.12em;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.25vw, 1.15rem);
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 50ch;
+      margin: 0;
+    }
+
+    .lookup-panel {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .lookup-form-row {
       display: flex;
-      flex-direction: column;
       gap: 8px;
     }
-    .input-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #e2e8f0;
+
+    .input-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-    .input-hint {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-    .input-box, .select-box {
-      width: 100%;
-      background: rgba(3, 7, 18, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
-      color: #fff;
-      outline: none;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .input-box:focus, .select-box:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow);
-      background: rgba(3, 7, 18, 0.85);
     }
 
-    .slider-container {
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      transition: border-color 140ms ease;
+    }
+
+    .text-input.has-prefix {
+      padding-left: 28px;
+      font-family: var(--font-mono);
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .lookup-footer {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 4px 0;
-    }
-    .slider-input {
-      flex: 1;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .slider-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 4px 8px;
-      border-radius: 6px;
-      min-width: 44px;
-      text-align: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     .preset-row {
       display: flex;
-      gap: 8px;
+      align-items: center;
       flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    .preset-chip {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .preset-chip:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border-color: var(--primary);
+      gap: 6px;
     }
 
-    /* Live Themes Horizontal Carousel Swatches */
-    .theme-section {
-      margin-top: 20px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
+    .preset-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
     }
-    .theme-header {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      margin-bottom: 12px;
+
+    .preset-chip:hover,
+    .preset-chip.is-active {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .wrapped-bridge-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-3);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .wrapped-bridge-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Controls Toolbar */
+    .studio-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-3);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+      display: grid;
+      gap: 20px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
     }
+
+    .field-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 41px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+    }
+
+    .slider-input {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .theme-strip {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .theme-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-strip-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .theme-active-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-2);
+    }
+
     .theme-swatches {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px;
-      max-height: 180px;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      max-height: 136px;
       overflow-y: auto;
-      padding-right: 6px;
+      padding-right: 4px;
+      scrollbar-color: var(--surface-hover) transparent;
     }
-    .theme-swatches::-webkit-scrollbar {
-      width: 6px;
-    }
-    .theme-swatches::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
-    }
+
     .theme-card {
-      background: rgba(15, 23, 42, 0.6);
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.2s;
+      min-width: 0;
+      transition: border-color 140ms ease, background-color 140ms ease;
     }
+
     .theme-card:hover {
-      background: rgba(30, 41, 59, 0.8);
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
+
     .theme-card.active {
-      border-color: var(--cyan);
-      background: rgba(6, 182, 212, 0.12);
-      box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+      border-color: var(--accent);
+      background: var(--surface-2);
     }
+
     .theme-dots {
       display: flex;
       gap: 3px;
+      flex-shrink: 0;
     }
+
     .theme-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
+
     .theme-name {
       font-size: 0.78rem;
-      font-weight: 600;
-      color: #fff;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Card Filter Tabs */
-    .filter-tabs-wrapper {
+    /* Filter Tabs Bar */
+    .showcase-toolbar {
       display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .section-sub {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
     .filter-tabs {
       display: flex;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.65);
+      gap: 4px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 5px;
-      border-radius: 14px;
-      backdrop-filter: blur(16px);
+      padding: 4px;
+      border-radius: var(--radius-sm);
       overflow-x: auto;
       max-width: 100%;
     }
+
     .filter-btn {
       background: transparent;
-      border: none;
-      padding: 7px 16px;
-      border-radius: 10px;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      font-weight: 600;
+      border: 0;
+      padding: 6px 12px;
+      border-radius: 3px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s;
       white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
     }
+
     .filter-btn:hover {
-      color: #fff;
+      color: var(--ink);
     }
+
     .filter-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      background: var(--surface-2);
+      color: var(--accent);
     }
 
-    /* Top Spotlight Banner Card */
+    /* Cards Showcase */
     .spotlight-banner-wrapper {
-      margin-bottom: 32px;
+      margin-bottom: 24px;
     }
 
-    /* 3D Cards Grid */
+    .spotlight-banner-wrapper .card-frame {
+      border-color: var(--border-strong);
+      border-top: 2px solid var(--accent-2);
+    }
+
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(490px, 1fr));
-      gap: 30px;
-      margin-bottom: 60px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
     }
 
-    @media (max-width: 760px) {
-      .navbar {
-        padding: 12px 16px;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .nav-brand {
-        font-size: 1.02rem;
-        gap: 10px;
-      }
-      .nav-actions {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 8px;
-      }
-      .audio-toggle-btn,
-      .nav-link-btn {
-        padding: 6px 11px;
-        font-size: 0.78rem;
-        gap: 6px;
-      }
-      .cards-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
-        margin-bottom: 36px;
-      }
-    }
-
-    /* 3D Perspective Tilt Card Container */
-    .tilt-wrapper {
-      perspective: 1200px;
-      transform-style: preserve-3d;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    .card-item {
+      min-width: 0;
     }
 
     .card-frame {
       position: relative;
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      backdrop-filter: blur(20px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out, border-color 0.25s, box-shadow 0.25s;
-      overflow: hidden;
-    }
-    .card-frame:hover {
-      border-color: var(--border-hover);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 25px var(--primary-glow);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 160ms ease, transform 200ms var(--ease-expo);
     }
 
-    /* Specular Glare Tracking */
-    .card-glare {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      background: radial-gradient(circle 350px at 50% 50%, rgba(255, 255, 255, 0.12), transparent 75%);
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 2;
+    .card-frame:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-2px);
     }
-    .card-frame:hover .card-glare {
-      opacity: 1;
+
+    .card-badge-overlay {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      background: rgba(255, 77, 109, 0.1);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      padding: 2px 8px;
+      border-radius: 3px;
     }
 
     .card-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 10px;
     }
+
     .card-meta-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
     }
-    .badge-live {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      background: rgba(16, 185, 129, 0.15);
-      color: #10b981;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+
+    .card-spec {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .card-img-container {
@@ -608,215 +751,227 @@ export function renderPlaygroundHtml(): string {
       justify-content: center;
       align-items: center;
       min-height: 195px;
-      background: rgba(0, 0, 0, 0.25);
-      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
       overflow: hidden;
-      margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.03);
     }
+
+    .spotlight-banner-wrapper .card-img-container {
+      min-height: 220px;
+    }
+
     .card-img-container img {
       max-width: 100%;
       height: auto;
       display: block;
-      transition: filter 0.3s;
+      transition: opacity 180ms ease;
+    }
+
+    .card-img-container img.is-loading {
+      opacity: 0.35;
     }
 
     .card-actions-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      flex-wrap: wrap;
     }
+
     .card-tool-btn {
-      flex: 1;
-      min-width: 100px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--bg);
       border: 1px solid var(--border);
-      color: #fff;
+      color: var(--ink);
       font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 8px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.2s;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
     }
+
     .card-tool-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--primary);
-      transform: translateY(-1px);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
     }
-    .card-tool-btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
+
+    .card-tool-btn.is-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
     }
-    .card-tool-btn-primary:hover {
-      background: #4f46e5;
+
+    .card-tool-btn.is-primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .card-tool-btn.is-copied {
+      border-color: var(--accent-3);
+      background: rgba(6, 214, 160, 0.12);
+      color: var(--accent-3);
     }
 
     /* Code Export Center */
     .export-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px;
-      backdrop-filter: blur(24px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border-left: 3px solid var(--accent-2);
+      border-radius: var(--radius);
+      padding: 24px;
     }
+
     .export-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
     }
+
     .tab-pills {
-      display: flex;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.8);
+      display: inline-flex;
+      gap: 2px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
       flex-wrap: wrap;
     }
+
     .tab-pill-btn {
       background: transparent;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 8px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 600;
+      border: 0;
+      padding: 6px 12px;
+      border-radius: 3px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: background-color 140ms ease, color 140ms ease;
     }
+
     .tab-pill-btn:hover {
-      color: #fff;
+      color: var(--ink);
     }
+
     .tab-pill-btn.active {
-      background: var(--primary);
-      color: #fff;
+      background: var(--surface-2);
+      color: var(--ink);
     }
 
     .code-wrapper {
       position: relative;
     }
+
     pre {
-      background: var(--code-bg);
+      margin: 0;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      padding-right: 160px;
       overflow-x: auto;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
-      color: #93c5fd;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: #cbd5e1;
       line-height: 1.6;
     }
+
     .copy-button {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 18px;
-      background: #1f2937;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      transition: all 0.2s;
-    }
-    .copy-button:hover {
-      background: var(--primary);
-      border-color: var(--primary);
-      transform: translateY(-1px);
+      top: 12px;
+      right: 12px;
     }
 
-    @media (max-width: 600px) {
-      .container {
-        padding: 24px 14px 64px;
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 20px var(--margin);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1480px;
+      margin-inline: auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-band {
+        animation: panel-rise 420ms var(--ease-expo) both;
       }
-      header {
-        margin-bottom: 28px;
+      .studio-controls {
+        animation: panel-rise 420ms var(--ease-expo) 60ms both;
       }
-      .badge-pill {
-        font-size: 0.7rem;
-        padding: 6px 12px;
-        gap: 7px;
-        max-width: 100%;
-        line-height: 1.35;
-        text-align: left;
-      }
-      h1 {
-        font-size: clamp(2rem, 8.5vw, 2.6rem);
-      }
-      .subtitle {
-        font-size: 0.95rem;
-        margin-bottom: 20px;
-      }
-      .studio-panel {
-        padding: 18px 16px;
-        border-radius: 18px;
-        margin-bottom: 28px;
-      }
-      .panel-header {
-        margin-bottom: 18px;
-        padding-bottom: 12px;
-      }
-      .grid-form {
+    }
+
+    @keyframes panel-rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1040px) {
+      .hero-band {
         grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
-        margin-bottom: 18px;
+        align-items: start;
       }
-      .theme-header {
+      .controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cards-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 10px;
+      }
+      .header-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .controls-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .lookup-form-row {
+        flex-direction: column;
       }
       .theme-swatches {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        max-height: 165px;
-      }
-      .spotlight-banner-wrapper {
-        margin-bottom: 18px;
       }
       .card-frame {
-        padding: 16px !important;
-        border-radius: 16px;
+        padding: 14px;
       }
-      .card-meta {
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .card-meta-title {
-        font-size: 0.86rem;
-      }
-      .card-img-container {
-        min-height: 0 !important;
+      .card-img-container,
+      .spotlight-banner-wrapper .card-img-container {
+        min-height: 0;
         padding: 8px;
-        margin-bottom: 12px;
       }
-      .card-tool-btn {
-        min-width: calc(50% - 4px);
-        padding: 8px 10px;
-        font-size: 0.78rem;
+      .card-actions-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .export-box {
-        padding: 18px 16px;
-        border-radius: 18px;
+        padding: 16px;
       }
       .copy-button {
         position: static;
         width: 100%;
-        justify-content: center;
         margin-bottom: 10px;
       }
       pre {
@@ -824,130 +979,141 @@ export function renderPlaygroundHtml(): string {
         font-size: 0.78rem;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="page-grid-bg" aria-hidden="true"></div>
 
-  <!-- Ambient Light Orbs -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
-
-  <!-- Three.js Interactive Particle & Wireframe Core Canvas -->
-  <canvas id="webgl-canvas"></canvas>
-
-  <!-- Sticky Modern Navbar -->
-  <nav class="navbar">
-    <a href="#" class="nav-brand">
-      <div class="nav-brand-icon" aria-hidden="true">
-        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="#0B1120" stroke="#334155" stroke-width="1.5" />
-          <circle cx="9" cy="9" r="2.3" stroke="#E2E8F0" stroke-width="1.7" />
-          <path d="M9 11.5V20.5" stroke="#475569" stroke-width="1.6" stroke-linecap="round" />
-          <rect x="6.5" y="20.5" width="5" height="5" rx="1.2" fill="#115E59" />
-          <rect x="13.5" y="20.5" width="5" height="5" rx="1.2" fill="#14B8A6" />
-          <rect x="20.5" y="20.5" width="5" height="5" rx="1.2" fill="#2DD4BF" />
-          <rect x="13.5" y="13.5" width="5" height="5" rx="1.2" fill="#2DD4BF" />
-          <rect x="20.5" y="13.5" width="5" height="5" rx="1.2" fill="#6366F1" />
-          <rect x="20.5" y="6.5" width="5" height="5" rx="1.2" fill="#38BDF8" />
-        </svg>
-      </div>
-      <span>GitHub Experience Suite</span>
-    </a>
-    <div class="nav-actions">
-      <button id="sfx-toggle-btn" class="audio-toggle-btn" onclick="toggleAudio()">
-        <span class="audio-bars">
-          <span class="audio-bar"></span>
-          <span class="audio-bar"></span>
-          <span class="audio-bar"></span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="#08080C" stroke="#3E3A59" stroke-width="1.5" />
+            <circle cx="9" cy="9" r="2.3" stroke="#FAF8F5" stroke-width="1.7" />
+            <path d="M9 11.5V20.5" stroke="#6B6782" stroke-width="1.6" stroke-linecap="round" />
+            <rect x="6.5" y="20.5" width="5" height="5" rx="1.2" fill="#06D6A0" />
+            <rect x="13.5" y="20.5" width="5" height="5" rx="1.2" fill="#06D6A0" />
+            <rect x="20.5" y="20.5" width="5" height="5" rx="1.2" fill="#FFD166" />
+            <rect x="13.5" y="13.5" width="5" height="5" rx="1.2" fill="#FF4D6D" />
+            <rect x="20.5" y="13.5" width="5" height="5" rx="1.2" fill="#FF4D6D" />
+            <rect x="20.5" y="6.5" width="5" height="5" rx="1.2" fill="#FFD166" />
+          </svg>
         </span>
-        <span id="sfx-status-text">SFX: ON</span>
-      </button>
-      <a href="/wrapped/" class="nav-link-btn">GitHub Wrapped 2026</a>
-      <a href="https://github.com/13507-IN/Github-Trash" target="_blank" class="nav-link-btn">
-        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/>
-        </svg>
-        GitHub Repo
+        <span>GitHub Stats</span>
       </a>
-    </div>
-  </nav>
 
-  <div class="container">
-    <!-- Header -->
-    <header>
-      <div class="badge-pill">
-        <span class="badge-dot"></span>
-        v2.5 &bull; Full Suite: Stats, Banners, RPG &amp; Trophies
-      </div>
-      <h1>Turn Your Code Into Legend.</h1>
-      <p class="subtitle">Next-gen dynamic profile header banners, timezone-accurate streaks, gamified RPG sheets, unlocked trophies, and verified account net-worth cards.</p>
-    </header>
-
-    <!-- Studio Customization Panel -->
-    <div class="studio-panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>&#x2699;</span> Interactive Studio Console
+      <nav class="header-nav" aria-label="Primary navigation">
+        <div class="nav-pill-group">
+          <a href="/" class="nav-tab is-active" aria-current="page">Stats Cards</a>
+          <a href="/wrapped/" class="nav-tab">Wrapped ’26</a>
         </div>
-        <button class="preset-chip" onclick="detectUserTimezone()">&#x1F4CD; Detect My Timezone</button>
+        <a href="https://github.com/13507-IN/Github-Trash" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Hero + Profile Lookup -->
+    <section class="hero-band" aria-labelledby="heroHeading">
+      <div class="hero-watermark" aria-hidden="true">Stats Studio</div>
+      <div class="hero-copy">
+        <span class="hero-kicker">Profile Telemetry &amp; README Engine</span>
+        <h1 class="hero-title" id="heroHeading">README cards that never <em class="serif-accent">drop your streak.</em></h1>
+        <p class="hero-lead">
+          Timezone-accurate streak, stats, language, RPG, valuation, and trophy SVGs built for GitHub profiles—with instant Markdown, PNG export, and 2026 Wrapped.
+        </p>
       </div>
 
-      <div class="grid-form">
-        <!-- Username Field -->
-        <div class="input-group">
-          <label for="username">
-            GitHub Username
-            <span class="input-hint">Public Profile</span>
+      <form class="lookup-panel" id="profileLookupForm" autocomplete="off">
+        <label for="username" class="field-label" style="margin-bottom: 8px;">
+          <span>GitHub Username</span>
+          <span class="mono" style="font-size: 0.75rem;">Public Profile</span>
+        </label>
+        <div class="lookup-form-row">
+          <div class="input-wrap">
+            <span class="input-prefix" aria-hidden="true">@</span>
+            <input
+              type="text"
+              id="username"
+              class="text-input has-prefix"
+              value="13507-IN"
+              placeholder="Enter GitHub username"
+              spellcheck="false"
+              autocapitalize="none"
+            >
+          </div>
+          <button type="submit" class="btn btn-primary">Generate Cards</button>
+        </div>
+
+        <div class="lookup-footer">
+          <div class="preset-row" aria-label="Sample GitHub usernames">
+            <button type="button" class="preset-chip is-active" onclick="setUsername('13507-IN', this)">@13507-IN</button>
+            <button type="button" class="preset-chip" onclick="setUsername('torvalds', this)">@torvalds</button>
+            <button type="button" class="preset-chip" onclick="setUsername('shadcn', this)">@shadcn</button>
+            <button type="button" class="preset-chip" onclick="setUsername('antfu', this)">@antfu</button>
+          </div>
+          <a href="/wrapped/?user=13507-IN" id="openWrappedLink" class="wrapped-bridge-link">
+            Open in Wrapped ’26 &rarr;
+          </a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Studio Parameters & Theme Strip -->
+    <section class="studio-controls" aria-label="Card customization options">
+      <div class="controls-grid">
+        <div class="field-group">
+          <label for="timezone" class="field-label">
+            <span>Timezone</span>
+            <span class="mono" style="font-size: 0.74rem;">IANA</span>
           </label>
-          <input type="text" id="username" class="input-box" value="13507-IN" placeholder="e.g. 13507-IN">
-          <div class="preset-row">
-            <span class="preset-chip" onclick="setUsername('13507-IN')">@13507-IN</span>
-            <span class="preset-chip" onclick="setUsername('torvalds')">@torvalds</span>
-            <span class="preset-chip" onclick="setUsername('shadcn')">@shadcn</span>
-            <span class="preset-chip" onclick="setUsername('antfu')">@antfu</span>
+          <div class="field-inline">
+            <input type="text" id="timezone" class="text-input mono" value="Asia/Kolkata" placeholder="e.g. Asia/Kolkata">
+            <button type="button" class="btn btn-sm" onclick="detectUserTimezone()">Detect</button>
           </div>
         </div>
 
-        <!-- Timezone Field -->
-        <div class="input-group">
-          <label for="timezone">
-            Your Timezone
-            <span class="input-hint">IANA Timezone</span>
+        <div class="field-group">
+          <label for="graceDays" class="field-label">
+            <span>Streak Grace Period</span>
           </label>
-          <input type="text" id="timezone" class="input-box" value="Asia/Kolkata" placeholder="e.g. Asia/Kolkata">
-        </div>
-
-        <!-- Grace Days Field -->
-        <div class="input-group">
-          <label for="graceDays">
-            Streak Grace Period
-            <span class="input-hint">No dropped streak bug</span>
-          </label>
-          <select id="graceDays" class="select-box">
+          <select id="graceDays" class="select-input">
             <option value="1" selected>1 Day Grace (Recommended)</option>
             <option value="2">2 Days Grace (Flexible)</option>
             <option value="0">0 Days (Strict Streak)</option>
           </select>
         </div>
 
-        <!-- Border Radius Slider -->
-        <div class="input-group">
-          <label for="borderRadius">
-            Border Radius
-            <span id="radiusValBadge" class="slider-badge">12px</span>
+        <div class="field-group">
+          <label for="borderRadius" class="field-label">
+            <span>Corner Radius</span>
           </label>
-          <div class="slider-container">
+          <div class="slider-row">
             <input type="range" id="borderRadius" class="slider-input" min="0" max="25" value="12" oninput="updateRadius(this.value)">
+            <span id="radiusValBadge" class="slider-val tabular">12px</span>
           </div>
         </div>
       </div>
 
-      <!-- Live Themes Horizontal Carousel Swatches -->
-      <div class="theme-section">
-        <div class="theme-header">
-          <span>Select Theme Preset</span>
-          <span id="activeThemeBadge" class="input-hint" style="color: var(--cyan); font-weight: 700;">Active: github-dark</span>
+      <div class="theme-strip">
+        <div class="theme-strip-head">
+          <span class="theme-strip-title">Theme Preset</span>
+          <span id="activeThemeBadge" class="theme-active-readout">github-dark</span>
         </div>
         <div class="theme-swatches">
           ${themeList
@@ -957,212 +1123,199 @@ export function renderPlaygroundHtml(): string {
               const accent = t.accentColor;
               const isDefault = key === 'github-dark';
               return `
-          <div class="theme-card ${isDefault ? 'active' : ''}" data-theme="${key}" onclick="setTheme('${key}', this)">
-            <div class="theme-dots">
+          <button type="button" class="theme-card ${isDefault ? 'active' : ''}" data-theme="${key}" onclick="setTheme('${key}', this)">
+            <span class="theme-dots" aria-hidden="true">
               <span class="theme-dot" style="background: ${bg};"></span>
               <span class="theme-dot" style="background: ${title};"></span>
               <span class="theme-dot" style="background: ${accent};"></span>
-            </div>
+            </span>
             <span class="theme-name">${key}</span>
-          </div>`;
+          </button>`;
             })
             .join('')}
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Card Filter Tabs -->
-    <div class="filter-tabs-wrapper">
-      <div class="filter-tabs">
-        <button class="filter-btn active" onclick="filterCards('all', this)">All Cards (7)</button>
-        <button class="filter-btn" onclick="filterCards('banner', this)">Header Banner</button>
-        <button class="filter-btn" onclick="filterCards('rpg', this)">RPG Character</button>
-        <button class="filter-btn" onclick="filterCards('worth', this)">Account Valuation</button>
-        <button class="filter-btn" onclick="filterCards('trophies', this)">Achievements</button>
-        <button class="filter-btn" onclick="filterCards('streak', this)">Streak</button>
-        <button class="filter-btn" onclick="filterCards('stats', this)">Stats</button>
-        <button class="filter-btn" onclick="filterCards('languages', this)">Languages</button>
+    <!-- Filter Bar -->
+    <div class="showcase-toolbar">
+      <div>
+        <h2 class="section-heading">Generated SVG Cards</h2>
+        <span class="section-sub">Live previews rendered directly from your chosen profile, timezone, and theme</span>
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="Filter card category">
+        <button type="button" class="filter-btn active" onclick="filterCards('all', this)">All (7)</button>
+        <button type="button" class="filter-btn" onclick="filterCards('banner', this)">Banner</button>
+        <button type="button" class="filter-btn" onclick="filterCards('streak', this)">Streak</button>
+        <button type="button" class="filter-btn" onclick="filterCards('stats', this)">Stats</button>
+        <button type="button" class="filter-btn" onclick="filterCards('languages', this)">Languages</button>
+        <button type="button" class="filter-btn" onclick="filterCards('rpg', this)">RPG</button>
+        <button type="button" class="filter-btn" onclick="filterCards('worth', this)">Valuation</button>
+        <button type="button" class="filter-btn" onclick="filterCards('trophies', this)">Trophies</button>
       </div>
     </div>
 
-    <!-- 1. Top Full-Width Profile Header Banner -->
-    <div class="spotlight-banner-wrapper tilt-wrapper" data-category="banner">
-      <div class="card-frame" style="padding: 20px;">
-        <div class="card-glare"></div>
+    <!-- 1. Full-Width Profile Header Banner -->
+    <div class="spotlight-banner-wrapper card-item" data-category="banner">
+      <article class="card-frame">
         <div class="card-meta">
-          <span class="card-meta-title">&#x1F5BC; Dynamic Animated Profile Header Banner (800x220)</span>
-          <span class="badge-live">ANIMATED</span>
+          <span class="card-meta-title">Profile Header Banner</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="card-badge-overlay">Featured</span>
+            <span class="card-spec">800 × 220 SVG</span>
+          </div>
         </div>
-        <div class="card-img-container" style="min-height: 220px; background: rgba(0,0,0,0.4);">
-          <img id="card-banner" src="/api/banner?username=13507-IN&theme=github-dark&grace_days=1&border_radius=16" alt="Profile Banner">
+        <div class="card-img-container">
+          <img id="card-banner" src="/api/banner?username=13507-IN&theme=github-dark&grace_days=1&border_radius=12" alt="Profile Banner">
         </div>
         <div class="card-actions-bar">
-          <button class="card-tool-btn card-tool-btn-primary" onclick="downloadSvg('card-banner', 'banner.svg')">&#x2193; Download SVG</button>
-          <button class="card-tool-btn" onclick="exportPng('card-banner', 'banner.png', 800, 220)">&#x1F5BC; Export PNG @2x</button>
-          <button class="card-tool-btn" onclick="copyCardUrl('card-banner')">&#x1F517; Copy URL</button>
-          <button class="card-tool-btn" onclick="copyCardMarkdown('banner', 'card-banner')">&#x1F4CB; Copy Markdown</button>
+          <button type="button" class="card-tool-btn is-primary" onclick="downloadSvg('card-banner', 'banner.svg', this)">Download SVG</button>
+          <button type="button" class="card-tool-btn" onclick="exportPng('card-banner', 'banner.png', 800, 220, this)">PNG @2x</button>
+          <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-banner', this)">Copy URL</button>
+          <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('banner', 'card-banner', this)">Markdown</button>
         </div>
-      </div>
+      </article>
     </div>
 
-    <!-- 2-Column Responsive Grid of Cards -->
+    <!-- 2-Column Card Grid -->
     <div class="cards-grid">
-      
-      <!-- 2. RPG Developer Sheet -->
-      <div class="tilt-wrapper" data-category="rpg">
-        <div class="card-frame">
-          <div class="card-glare"></div>
+      <div class="card-item" data-category="streak">
+        <article class="card-frame">
           <div class="card-meta">
-            <span class="card-meta-title">&#x2694; RPG Developer Character Sheet</span>
-            <span class="badge-live">GAMIFIED</span>
-          </div>
-          <div class="card-img-container">
-            <img id="card-rpg" src="/api/rpg?username=13507-IN&theme=github-dark&grace_days=1" alt="RPG Card">
-          </div>
-          <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-rpg', 'rpg.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-rpg', 'rpg.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-rpg')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('rpg', 'card-rpg')">&#x1F4CB; Markdown</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Account Valuation / Worth Card -->
-      <div class="tilt-wrapper" data-category="worth">
-        <div class="card-frame">
-          <div class="card-glare"></div>
-          <div class="card-meta">
-            <span class="card-meta-title">&#x1F4B0; Account Net Worth &amp; Valuation</span>
-            <span class="badge-live">FINTECH</span>
-          </div>
-          <div class="card-img-container">
-            <img id="card-worth" src="/api/worth?username=13507-IN&theme=github-dark&grace_days=1" alt="Worth Card">
-          </div>
-          <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-worth', 'worth.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-worth', 'worth.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-worth')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('worth', 'card-worth')">&#x1F4CB; Markdown</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Developer Achievements & Trophies -->
-      <div class="tilt-wrapper" data-category="trophies">
-        <div class="card-frame">
-          <div class="card-glare"></div>
-          <div class="card-meta">
-            <span class="card-meta-title">&#x1F3C6; Developer Achievements &amp; Trophies</span>
-            <span class="badge-live">UNLOCKED</span>
-          </div>
-          <div class="card-img-container">
-            <img id="card-trophies" src="/api/trophies?username=13507-IN&theme=github-dark&grace_days=1" alt="Trophies Card">
-          </div>
-          <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-trophies', 'trophies.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-trophies', 'trophies.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-trophies')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('trophies', 'card-trophies')">&#x1F4CB; Markdown</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Streak Card -->
-      <div class="tilt-wrapper" data-category="streak">
-        <div class="card-frame">
-          <div class="card-glare"></div>
-          <div class="card-meta">
-            <span class="card-meta-title">&#x1F525; Contribution Streak (Grace-Day Protected)</span>
-            <span class="badge-live">ACCURATE</span>
+            <span class="card-meta-title">Contribution Streak</span>
+            <span class="card-spec">495 × 195 SVG</span>
           </div>
           <div class="card-img-container">
             <img id="card-streak" src="/api/streak?username=13507-IN&theme=github-dark&grace_days=1" alt="Streak Card">
           </div>
           <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-streak', 'streak.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-streak', 'streak.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-streak')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('streak', 'card-streak')">&#x1F4CB; Markdown</button>
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-streak', 'streak.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-streak', 'streak.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-streak', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('streak', 'card-streak', this)">Markdown</button>
           </div>
-        </div>
+        </article>
       </div>
 
-      <!-- 6. General Stats Card -->
-      <div class="tilt-wrapper" data-category="stats">
-        <div class="card-frame">
-          <div class="card-glare"></div>
+      <div class="card-item" data-category="stats">
+        <article class="card-frame">
           <div class="card-meta">
-            <span class="card-meta-title">&#x1F4CA; General Developer Stats &amp; Rank</span>
-            <span class="badge-live">RANKED S+</span>
+            <span class="card-meta-title">Developer Stats &amp; Rank</span>
+            <span class="card-spec">495 × 195 SVG</span>
           </div>
           <div class="card-img-container">
             <img id="card-stats" src="/api/stats?username=13507-IN&theme=github-dark" alt="Stats Card">
           </div>
           <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-stats', 'stats.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-stats', 'stats.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-stats')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('stats', 'card-stats')">&#x1F4CB; Markdown</button>
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-stats', 'stats.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-stats', 'stats.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-stats', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('stats', 'card-stats', this)">Markdown</button>
           </div>
-        </div>
+        </article>
       </div>
 
-      <!-- 7. Languages Card -->
-      <div class="tilt-wrapper" data-category="languages">
-        <div class="card-frame">
-          <div class="card-glare"></div>
+      <div class="card-item" data-category="languages">
+        <article class="card-frame">
           <div class="card-meta">
-            <span class="card-meta-title">&#x1F4BB; Top Programming Languages</span>
-            <span class="badge-live">SEGMENTED</span>
+            <span class="card-meta-title">Top Programming Languages</span>
+            <span class="card-spec">495 × 195 SVG</span>
           </div>
           <div class="card-img-container">
             <img id="card-languages" src="/api/languages?username=13507-IN&theme=github-dark" alt="Languages Card">
           </div>
           <div class="card-actions-bar">
-            <button class="card-tool-btn" onclick="downloadSvg('card-languages', 'languages.svg')">&#x2193; SVG</button>
-            <button class="card-tool-btn" onclick="exportPng('card-languages', 'languages.png', 495, 195)">&#x1F5BC; PNG @2x</button>
-            <button class="card-tool-btn" onclick="copyCardUrl('card-languages')">&#x1F517; URL</button>
-            <button class="card-tool-btn" onclick="copyCardMarkdown('languages', 'card-languages')">&#x1F4CB; Markdown</button>
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-languages', 'languages.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-languages', 'languages.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-languages', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('languages', 'card-languages', this)">Markdown</button>
           </div>
-        </div>
+        </article>
       </div>
 
+      <div class="card-item" data-category="trophies">
+        <article class="card-frame">
+          <div class="card-meta">
+            <span class="card-meta-title">Achievements &amp; Trophies</span>
+            <span class="card-spec">495 × 195 SVG</span>
+          </div>
+          <div class="card-img-container">
+            <img id="card-trophies" src="/api/trophies?username=13507-IN&theme=github-dark&grace_days=1" alt="Trophies Card">
+          </div>
+          <div class="card-actions-bar">
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-trophies', 'trophies.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-trophies', 'trophies.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-trophies', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('trophies', 'card-trophies', this)">Markdown</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-item" data-category="rpg">
+        <article class="card-frame">
+          <div class="card-meta">
+            <span class="card-meta-title">RPG Character Sheet</span>
+            <span class="card-spec">495 × 195 SVG</span>
+          </div>
+          <div class="card-img-container">
+            <img id="card-rpg" src="/api/rpg?username=13507-IN&theme=github-dark&grace_days=1" alt="RPG Card">
+          </div>
+          <div class="card-actions-bar">
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-rpg', 'rpg.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-rpg', 'rpg.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-rpg', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('rpg', 'card-rpg', this)">Markdown</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-item" data-category="worth">
+        <article class="card-frame">
+          <div class="card-meta">
+            <span class="card-meta-title">Account Valuation</span>
+            <span class="card-spec">495 × 195 SVG</span>
+          </div>
+          <div class="card-img-container">
+            <img id="card-worth" src="/api/worth?username=13507-IN&theme=github-dark&grace_days=1" alt="Worth Card">
+          </div>
+          <div class="card-actions-bar">
+            <button type="button" class="card-tool-btn" onclick="downloadSvg('card-worth', 'worth.svg', this)">SVG</button>
+            <button type="button" class="card-tool-btn" onclick="exportPng('card-worth', 'worth.png', 495, 195, this)">PNG @2x</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardUrl('card-worth', this)">URL</button>
+            <button type="button" class="card-tool-btn" onclick="copyCardMarkdown('worth', 'card-worth', this)">Markdown</button>
+          </div>
+        </article>
+      </div>
     </div>
 
-    <!-- Code Export Center -->
-    <div class="export-box">
+    <!-- Embed Code Export Center -->
+    <section class="export-box" aria-labelledby="embedHeading">
       <div class="export-header">
-        <h2 style="font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 10px;">
-          <span>&#x1F4E6;</span> Ready-to-Paste Profile Embeds
-        </h2>
+        <h2 class="section-heading" id="embedHeading">Ready-to-Paste README Embeds</h2>
         <div class="tab-pills">
-          <button class="tab-pill-btn active" onclick="switchExportTab('picture', this)">Dual-Theme &lt;picture&gt;</button>
-          <button class="tab-pill-btn" onclick="switchExportTab('markdown', this)">Markdown ![]()</button>
-          <button class="tab-pill-btn" onclick="switchExportTab('action', this)">GitHub Action (100% Uptime)</button>
+          <button type="button" class="tab-pill-btn active" onclick="switchExportTab('picture', this)">Dual-Theme &lt;picture&gt;</button>
+          <button type="button" class="tab-pill-btn" onclick="switchExportTab('markdown', this)">Markdown</button>
+          <button type="button" class="tab-pill-btn" onclick="switchExportTab('action', this)">GitHub Action</button>
         </div>
       </div>
 
-      <!-- Tab 1: Dual Theme Picture tag -->
       <div id="export-picture" class="code-wrapper">
-        <button class="copy-button" onclick="copyCodeFromPre('picture-code', this)">&#x1F4CB; Copy Dual-Theme Code</button>
+        <button type="button" class="btn btn-sm copy-button" onclick="copyCodeFromPre('picture-code', this)">Copy Dual-Theme Code</button>
         <pre id="picture-code"></pre>
       </div>
 
-      <!-- Tab 2: Standard Markdown -->
       <div id="export-markdown" class="code-wrapper" style="display: none;">
-        <button class="copy-button" onclick="copyCodeFromPre('markdown-code', this)">&#x1F4CB; Copy Markdown</button>
+        <button type="button" class="btn btn-sm copy-button" onclick="copyCodeFromPre('markdown-code', this)">Copy Markdown</button>
         <pre id="markdown-code"></pre>
       </div>
 
-      <!-- Tab 3: GitHub Action YAML -->
       <div id="export-action" class="code-wrapper" style="display: none;">
-        <button class="copy-button" onclick="copyCodeFromPre('action-yaml-code', this)">&#x1F4CB; Copy Workflow YAML</button>
+        <button type="button" class="btn btn-sm copy-button" onclick="copyCodeFromPre('action-yaml-code', this)">Copy Workflow YAML</button>
         <pre id="action-yaml-code">name: Update GitHub Stats &amp; RPG Cards
 
 on:
   schedule:
-    - cron: '0 */2 * * *' # Auto-refreshes every 2 hours
+    - cron: '0 */2 * * *'
   push:
     branches: [ main ]
   workflow_dispatch:
@@ -1190,384 +1343,179 @@ jobs:
           git commit -m "Update profile cards and stats [skip ci]" || exit 0
           git push</pre>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- Off-Screen Canvas for PNG Rasterization -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>GitHub Stats Studio &middot; Timezone-accurate README SVGs</span>
+      <span><a href="/wrapped/" style="color: var(--accent); text-decoration: none;">Explore GitHub Wrapped 2026 &rarr;</a></span>
+    </div>
+  </footer>
+
   <canvas id="png-render-canvas" style="display: none;"></canvas>
 
-  <!-- Interactive 3D WebGL Scene & Client Logic -->
   <script>
-    let activeTheme = 'github-dark';
-    let currentRadius = 12;
-    let sfxEnabled = true;
+    var activeTheme = 'github-dark';
+    var currentRadius = 12;
+    var updateDebounceTimer = null;
 
-    // Web Audio Synthesizer Engine
-    let audioCtx = null;
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+    function flashButtonFeedback(btn, label) {
+      if (!btn) return;
+      if (!btn.dataset.origLabel) {
+        btn.dataset.origLabel = btn.textContent;
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      return audioCtx;
+      btn.textContent = label;
+      btn.classList.add('is-copied');
+      window.clearTimeout(btn._feedbackTimer);
+      btn._feedbackTimer = window.setTimeout(function () {
+        btn.textContent = btn.dataset.origLabel;
+        btn.classList.remove('is-copied');
+      }, 1800);
     }
 
-    function playHoverSound() {
-      if (!sfxEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1200, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1600, ctx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.015, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.04);
-      } catch (e) {}
-    }
-
-    function playClickSound() {
-      if (!sfxEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(280, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.07);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.07);
-      } catch (e) {}
-    }
-
-    function playSuccessFanfare() {
-      if (!sfxEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 Major chord
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.06);
-          gain.gain.setValueAtTime(0.04, ctx.currentTime + idx * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.06 + 0.25);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.06);
-          osc.stop(ctx.currentTime + idx * 0.06 + 0.25);
-        });
-      } catch (e) {}
-    }
-
-    function toggleAudio() {
-      sfxEnabled = !sfxEnabled;
-      const btn = document.getElementById('sfx-toggle-btn');
-      const text = document.getElementById('sfx-status-text');
-      if (sfxEnabled) {
-        btn.classList.remove('audio-muted');
-        text.innerText = 'SFX: ON';
-        playClickSound();
-      } else {
-        btn.classList.add('audio-muted');
-        text.innerText = 'SFX: OFF';
-      }
-    }
-
-    // Three.js 3D Interactive WebGL Scene (Particle Constellation + Rotating Hologram Core)
-    function initThreeScene() {
-      const canvas = document.getElementById('webgl-canvas');
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.z = 85;
-
-      // 1. Holographic Icosahedron Core
-      const coreGeo = new THREE.IcosahedronGeometry(22, 1);
-      const wireframeMat = new THREE.MeshBasicMaterial({
-        color: 0x6366f1,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.18
-      });
-      const coreMesh = new THREE.Mesh(coreGeo, wireframeMat);
-      scene.add(coreMesh);
-
-      // 2. Dual Orbit Particle Rings
-      const ringGeo = new THREE.BufferGeometry();
-      const ringCount = 180;
-      const ringPositions = new Float32Array(ringCount * 3);
-      for (let i = 0; i < ringCount; i++) {
-        const angle = (i / ringCount) * Math.PI * 2;
-        const radius = 34 + (Math.random() - 0.5) * 4;
-        ringPositions[i * 3] = Math.cos(angle) * radius;
-        ringPositions[i * 3 + 1] = (Math.random() - 0.5) * 3;
-        ringPositions[i * 3 + 2] = Math.sin(angle) * radius;
-      }
-      ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
-      const ringMat = new THREE.PointsMaterial({
-        color: 0x06b6d4,
-        size: 1.8,
-        transparent: true,
-        opacity: 0.65
-      });
-      const ringMesh = new THREE.Points(ringGeo, ringMat);
-      ringMesh.rotation.x = Math.PI / 3;
-      scene.add(ringMesh);
-
-      // 3. Floating Background Constellation
-      const pCount = 120;
-      const pGeo = new THREE.BufferGeometry();
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 200;
-        pPos[i * 3 + 1] = (Math.random() - 0.5) * 160;
-        pPos[i * 3 + 2] = (Math.random() - 0.5) * 100;
-      }
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const pMat = new THREE.PointsMaterial({
-        color: 0x818cf8,
-        size: 1.5,
-        transparent: true,
-        opacity: 0.45
-      });
-      const particleField = new THREE.Points(pGeo, pMat);
-      scene.add(particleField);
-
-      // Mouse Parallax & Spring physics
-      let mouseX = 0;
-      let mouseY = 0;
-      let targetX = 0;
-      let targetY = 0;
-
-      window.addEventListener('mousemove', (e) => {
-        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
-      });
-
-      // Click Ripple Shockwave
-      window.addEventListener('click', (e) => {
-        playClickSound();
-        coreMesh.scale.set(1.15, 1.15, 1.15);
-        setTimeout(() => { coreMesh.scale.set(1, 1, 1); }, 220);
-      });
-
-      function animate() {
-        requestAnimationFrame(animate);
-
-        mouseX += (targetX - mouseX) * 0.05;
-        mouseY += (targetY - mouseY) * 0.05;
-
-        coreMesh.rotation.x += 0.003;
-        coreMesh.rotation.y += 0.005;
-        coreMesh.position.x = mouseX * 12;
-        coreMesh.position.y = -mouseY * 8;
-
-        ringMesh.rotation.z += 0.004;
-        ringMesh.position.x = mouseX * 10;
-        ringMesh.position.y = -mouseY * 6;
-
-        particleField.rotation.y += 0.0008;
-
-        camera.position.x = mouseX * 8;
-        camera.position.y = -mouseY * 6;
-        camera.lookAt(scene.position);
-
-        renderer.render(scene, camera);
-      }
-      animate();
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-    }
-
-    // 3D Perspective Tilt on Card Hover
-    function init3DTilt() {
-      const cards = document.querySelectorAll('.tilt-wrapper');
-      cards.forEach((card) => {
-        const frame = card.querySelector('.card-frame');
-        const glare = card.querySelector('.card-glare');
-
-        card.addEventListener('mouseenter', () => {
-          playHoverSound();
-        });
-
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-
-          const rotateX = ((y - centerY) / centerY) * -9;
-          const rotateY = ((x - centerX) / centerX) * 9;
-
-          frame.style.transform = \`rotateX(\${rotateX}deg) rotateY(\${rotateY}deg) scale3d(1.02, 1.02, 1.02)\`;
-
-          if (glare) {
-            glare.style.background = \`radial-gradient(circle 320px at \${x}px \${y}px, rgba(255, 255, 255, 0.16), transparent 70%)\`;
-          }
-        });
-
-        card.addEventListener('mouseleave', () => {
-          frame.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-        });
-      });
-    }
-
-    // Update Radius slider
     function updateRadius(val) {
       currentRadius = val;
-      document.getElementById('radiusValBadge').innerText = val + 'px';
-      updateAllCards();
+      document.getElementById('radiusValBadge').textContent = val + 'px';
+      scheduleCardRefresh(250);
     }
 
-    // Live URL Builder
-    function getCardUrl(endpoint, extraParams = {}) {
-      const username = document.getElementById('username').value.trim() || '13507-IN';
-      const timezone = document.getElementById('timezone').value.trim() || 'UTC';
-      const graceDays = document.getElementById('graceDays').value;
+    function getCleanUsername() {
+      var raw = document.getElementById('username').value.trim().replace(/^@/, '');
+      return raw || '13507-IN';
+    }
 
-      const params = new URLSearchParams({
-        username,
+    function getCardUrl(endpoint, extraParams) {
+      var username = getCleanUsername();
+      var timezone = document.getElementById('timezone').value.trim() || 'UTC';
+      var graceDays = document.getElementById('graceDays').value;
+
+      var params = new URLSearchParams({
+        username: username,
         theme: activeTheme,
-        timezone,
+        timezone: timezone,
         grace_days: graceDays,
-        border_radius: currentRadius,
-        ...extraParams
+        border_radius: String(currentRadius)
       });
+      if (extraParams) {
+        Object.keys(extraParams).forEach(function (k) {
+          params.set(k, String(extraParams[k]));
+        });
+      }
+      return '/api/' + endpoint + '?' + params.toString();
+    }
 
-      return \`/api/\${endpoint}?\${params.toString()}\`;
+    function setCardImageSrc(id, url) {
+      var img = document.getElementById(id);
+      if (!img) return;
+      img.classList.add('is-loading');
+      img.onload = function () { img.classList.remove('is-loading'); };
+      img.onerror = function () { img.classList.remove('is-loading'); };
+      img.src = url;
+    }
+
+    function updateWrappedBridge() {
+      var link = document.getElementById('openWrappedLink');
+      if (link) {
+        link.href = '/wrapped/?user=' + encodeURIComponent(getCleanUsername());
+      }
     }
 
     function updateAllCards() {
-      const t = Date.now();
-      const setSrc = (id, url) => {
-        const img = document.getElementById(id);
-        if (img) img.src = url + '&_t=' + t;
-      };
-
-      setSrc('card-banner', getCardUrl('banner', { border_radius: currentRadius }));
-      setSrc('card-rpg', getCardUrl('rpg'));
-      setSrc('card-worth', getCardUrl('worth'));
-      setSrc('card-trophies', getCardUrl('trophies'));
-      setSrc('card-streak', getCardUrl('streak'));
-      setSrc('card-stats', getCardUrl('stats'));
-      setSrc('card-languages', getCardUrl('languages'));
-
+      setCardImageSrc('card-banner', getCardUrl('banner'));
+      setCardImageSrc('card-rpg', getCardUrl('rpg'));
+      setCardImageSrc('card-worth', getCardUrl('worth'));
+      setCardImageSrc('card-trophies', getCardUrl('trophies'));
+      setCardImageSrc('card-streak', getCardUrl('streak'));
+      setCardImageSrc('card-stats', getCardUrl('stats'));
+      setCardImageSrc('card-languages', getCardUrl('languages'));
+      updateWrappedBridge();
       updateExportCodes();
     }
 
-    function updateExportCodes() {
-      const username = document.getElementById('username').value.trim() || '13507-IN';
-      const origin = window.location.origin;
-
-      // 1. Dual-Theme Picture Tag
-      const pictureCode = \`<!-- GitHub Profile Suite: Auto Dark/Light Mode -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="\${origin}/api/banner?username=\${username}&theme=github-dark&grace_days=1&border_radius=16">
-  <source media="(prefers-color-scheme: light)" srcset="\${origin}/api/banner?username=\${username}&theme=default&grace_days=1&border_radius=16">
-  <img alt="\${username}'s GitHub Banner" src="\${origin}/api/banner?username=\${username}&theme=github-dark&grace_days=1&border_radius=16">
-</picture>
-
-<div align="center">
-  <img src="\${origin}/api/rpg?username=\${username}&theme=\${activeTheme}&grace_days=1" alt="RPG Character" height="195" />
-  <img src="\${origin}/api/worth?username=\${username}&theme=\${activeTheme}&grace_days=1" alt="Net Worth" height="195" />
-</div>
-
-<div align="center">
-  <img src="\${origin}/api/trophies?username=\${username}&theme=\${activeTheme}&grace_days=1" alt="Trophies" height="195" />
-  <img src="\${origin}/api/streak?username=\${username}&theme=\${activeTheme}&grace_days=1" alt="Streak Card" height="195" />
-</div>\`;
-
-      const picEl = document.getElementById('picture-code');
-      if (picEl) picEl.innerText = pictureCode;
-
-      // 2. Standard Markdown Code
-      const mdCode = \`# \${username}'s GitHub Profile
-
-![\${username}'s Banner](\${origin}/api/banner?username=\${username}&theme=\${activeTheme}&grace_days=1)
-
-![\${username}'s RPG Character](\${origin}/api/rpg?username=\${username}&theme=\${activeTheme}&grace_days=1)
-![\${username}'s Valuation](\${origin}/api/worth?username=\${username}&theme=\${activeTheme}&grace_days=1)
-![\${username}'s Trophies](\${origin}/api/trophies?username=\${username}&theme=\${activeTheme}&grace_days=1)
-![\${username}'s Streak](\${origin}/api/streak?username=\${username}&theme=\${activeTheme}&grace_days=1)
-![\${username}'s Stats](\${origin}/api/stats?username=\${username}&theme=\${activeTheme})
-![\${username}'s Languages](\${origin}/api/languages?username=\${username}&theme=\${activeTheme})\`;
-
-      const mdEl = document.getElementById('markdown-code');
-      if (mdEl) mdEl.innerText = mdCode;
+    function scheduleCardRefresh(delayMs) {
+      window.clearTimeout(updateDebounceTimer);
+      updateDebounceTimer = window.setTimeout(updateAllCards, delayMs || 420);
     }
 
-    // Export Tab Switcher
-    function switchExportTab(tabName, btn) {
-      playClickSound();
-      document.querySelectorAll('.tab-pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function updateExportCodes() {
+      var username = getCleanUsername();
+      var origin = window.location.origin;
 
+      var pictureCode = [
+        '<!-- GitHub Profile Suite: Auto Dark/Light Mode -->',
+        '<picture>',
+        '  <source media="(prefers-color-scheme: dark)" srcset="' + origin + '/api/banner?username=' + username + '&theme=github-dark&grace_days=1&border_radius=' + currentRadius + '">',
+        '  <source media="(prefers-color-scheme: light)" srcset="' + origin + '/api/banner?username=' + username + '&theme=default&grace_days=1&border_radius=' + currentRadius + '">',
+        '  <img alt="' + username + ' GitHub Banner" src="' + origin + '/api/banner?username=' + username + '&theme=github-dark&grace_days=1&border_radius=' + currentRadius + '">',
+        '</picture>',
+        '',
+        '<div align="center">',
+        '  <img src="' + origin + '/api/rpg?username=' + username + '&theme=' + activeTheme + '&grace_days=1" alt="RPG Character" height="195" />',
+        '  <img src="' + origin + '/api/worth?username=' + username + '&theme=' + activeTheme + '&grace_days=1" alt="Net Worth" height="195" />',
+        '</div>',
+        '',
+        '<div align="center">',
+        '  <img src="' + origin + '/api/trophies?username=' + username + '&theme=' + activeTheme + '&grace_days=1" alt="Trophies" height="195" />',
+        '  <img src="' + origin + '/api/streak?username=' + username + '&theme=' + activeTheme + '&grace_days=1" alt="Streak Card" height="195" />',
+        '</div>'
+      ].join('\\n');
+
+      var picEl = document.getElementById('picture-code');
+      if (picEl) picEl.textContent = pictureCode;
+
+      var mdCode = [
+        '# ' + username + "'s GitHub Profile",
+        '',
+        '![' + username + ' Banner](' + origin + '/api/banner?username=' + username + '&theme=' + activeTheme + '&grace_days=1)',
+        '![' + username + ' Streak](' + origin + '/api/streak?username=' + username + '&theme=' + activeTheme + '&grace_days=1)',
+        '![' + username + ' Stats](' + origin + '/api/stats?username=' + username + '&theme=' + activeTheme + ')',
+        '![' + username + ' Languages](' + origin + '/api/languages?username=' + username + '&theme=' + activeTheme + ')',
+        '![' + username + ' Trophies](' + origin + '/api/trophies?username=' + username + '&theme=' + activeTheme + '&grace_days=1)',
+        '![' + username + ' RPG Character](' + origin + '/api/rpg?username=' + username + '&theme=' + activeTheme + '&grace_days=1)',
+        '![' + username + ' Valuation](' + origin + '/api/worth?username=' + username + '&theme=' + activeTheme + '&grace_days=1)'
+      ].join('\\n');
+
+      var mdEl = document.getElementById('markdown-code');
+      if (mdEl) mdEl.textContent = mdCode;
+    }
+
+    function switchExportTab(tabName, btn) {
+      document.querySelectorAll('.tab-pill-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
       document.getElementById('export-picture').style.display = tabName === 'picture' ? 'block' : 'none';
       document.getElementById('export-markdown').style.display = tabName === 'markdown' ? 'block' : 'none';
       document.getElementById('export-action').style.display = tabName === 'action' ? 'block' : 'none';
     }
 
-    // Filter Cards
     function filterCards(category, btn) {
-      playClickSound();
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
       btn.classList.add('active');
-
-      document.querySelectorAll('.tilt-wrapper').forEach(wrapper => {
-        const cat = wrapper.getAttribute('data-category');
-        if (category === 'all' || cat === category) {
-          wrapper.style.display = 'block';
-        } else {
-          wrapper.style.display = 'none';
-        }
+      document.querySelectorAll('.card-item').forEach(function (item) {
+        var cat = item.getAttribute('data-category');
+        item.style.display = (category === 'all' || cat === category) ? 'block' : 'none';
       });
     }
 
-    // Theme selector
     function setTheme(themeKey, el) {
       activeTheme = themeKey;
-      playClickSound();
-      document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.theme-card').forEach(function (c) { c.classList.remove('active'); });
       if (el) el.classList.add('active');
-      document.getElementById('activeThemeBadge').innerText = 'Active: ' + themeKey;
+      document.getElementById('activeThemeBadge').textContent = themeKey;
       updateAllCards();
     }
 
-    // Username Preset
-    function setUsername(user) {
-      playClickSound();
+    function setUsername(user, chipEl) {
       document.getElementById('username').value = user;
+      document.querySelectorAll('.preset-chip').forEach(function (c) {
+        c.classList.toggle('is-active', c === chipEl);
+      });
       updateAllCards();
     }
 
-    // Auto-detect Timezone
     function detectUserTimezone() {
-      playClickSound();
       try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         if (tz) {
           document.getElementById('timezone').value = tz;
           updateAllCards();
@@ -1575,121 +1523,110 @@ jobs:
       } catch (e) {}
     }
 
-    // Download SVG
-    function downloadSvg(imgId, filename) {
-      playClickSound();
-      const img = document.getElementById(imgId);
+    function downloadSvg(imgId, filename, btn) {
+      var img = document.getElementById(imgId);
       if (!img) return;
       fetch(img.src)
-        .then(r => r.text())
-        .then(svgText => {
-          const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
+        .then(function (r) { return r.text(); })
+        .then(function (svgText) {
+          var blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
           a.href = url;
           a.download = filename;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          triggerConfetti();
-          playSuccessFanfare();
+          flashButtonFeedback(btn, 'Saved');
         });
     }
 
-    // Export PNG @2x Retina via Canvas
-    function exportPng(imgId, filename, width, height) {
-      playClickSound();
-      const img = document.getElementById(imgId);
+    function exportPng(imgId, filename, width, height, btn) {
+      var img = document.getElementById(imgId);
       if (!img) return;
-
       fetch(img.src)
-        .then(res => res.text())
-        .then(svgText => {
-          const canvas = document.getElementById('png-render-canvas');
-          const ctx = canvas.getContext('2d');
-          const scale = 2; // 2x Retina
-
+        .then(function (res) { return res.text(); })
+        .then(function (svgText) {
+          var canvas = document.getElementById('png-render-canvas');
+          var ctx = canvas.getContext('2d');
+          var scale = 2;
           canvas.width = width * scale;
           canvas.height = height * scale;
 
-          const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-          const URLObj = window.URL || window.webkitURL || window;
-          const blobURL = URLObj.createObjectURL(svgBlob);
+          var svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+          var URLObj = window.URL || window.webkitURL || window;
+          var blobURL = URLObj.createObjectURL(svgBlob);
 
-          const tempImg = new Image();
-          tempImg.onload = function() {
+          var tempImg = new Image();
+          tempImg.onload = function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(tempImg, 0, 0, width * scale, height * scale);
-            const pngURL = canvas.toDataURL('image/png');
-            const a = document.createElement('a');
+            var pngURL = canvas.toDataURL('image/png');
+            var a = document.createElement('a');
             a.href = pngURL;
             a.download = filename;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URLObj.revokeObjectURL(blobURL);
-            triggerConfetti();
-            playSuccessFanfare();
+            flashButtonFeedback(btn, 'Saved');
           };
           tempImg.src = blobURL;
         });
     }
 
-    function copyCardUrl(imgId) {
-      const img = document.getElementById(imgId);
+    function copyCardUrl(imgId, btn) {
+      var img = document.getElementById(imgId);
       if (!img) return;
-      const fullUrl = window.location.origin + img.getAttribute('src');
-      navigator.clipboard.writeText(fullUrl).then(() => {
-        triggerConfetti();
-        playSuccessFanfare();
+      var fullUrl = window.location.origin + img.getAttribute('src');
+      navigator.clipboard.writeText(fullUrl).then(function () {
+        flashButtonFeedback(btn, 'Copied');
       });
     }
 
-    function copyCardMarkdown(name, imgId) {
-      const img = document.getElementById(imgId);
+    function copyCardMarkdown(name, imgId, btn) {
+      var img = document.getElementById(imgId);
       if (!img) return;
-      const fullUrl = window.location.origin + img.getAttribute('src');
-      const md = \`![\${name}](\${fullUrl})\`;
-      navigator.clipboard.writeText(md).then(() => {
-        triggerConfetti();
-        playSuccessFanfare();
+      var fullUrl = window.location.origin + img.getAttribute('src');
+      var md = '![' + name + '](' + fullUrl + ')';
+      navigator.clipboard.writeText(md).then(function () {
+        flashButtonFeedback(btn, 'Copied');
       });
     }
 
     function copyCodeFromPre(preId, btn) {
-      const el = document.getElementById(preId);
+      var el = document.getElementById(preId);
       if (!el) return;
-      navigator.clipboard.writeText(el.innerText).then(() => {
-        triggerConfetti();
-        playSuccessFanfare();
-        const orig = btn.innerHTML;
-        btn.innerHTML = '&#x2705; Copied!';
-        setTimeout(() => { btn.innerHTML = orig; }, 2000);
+      navigator.clipboard.writeText(el.textContent).then(function () {
+        flashButtonFeedback(btn, 'Copied');
       });
     }
 
-    function triggerConfetti() {
-      if (typeof confetti === 'function') {
-        confetti({
-          particleCount: 75,
-          spread: 70,
-          origin: { y: 0.7 },
-          colors: ['#6366f1', '#06b6d4', '#10b981', '#f59e0b']
+    window.addEventListener('DOMContentLoaded', function () {
+      var form = document.getElementById('profileLookupForm');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          window.clearTimeout(updateDebounceTimer);
+          updateAllCards();
         });
       }
-    }
 
-    // Event Listeners for Live Form
-    ['username', 'timezone', 'graceDays'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('input', updateAllCards);
-    });
+      document.getElementById('username').addEventListener('input', function () {
+        document.querySelectorAll('.preset-chip').forEach(function (c) { c.classList.remove('is-active'); });
+        updateWrappedBridge();
+        scheduleCardRefresh(550);
+      });
 
-    // Boot
-    window.addEventListener('DOMContentLoaded', () => {
-      initThreeScene();
-      init3DTilt();
-      updateAllCards();
+      document.getElementById('timezone').addEventListener('input', function () {
+        scheduleCardRefresh(450);
+      });
+
+      document.getElementById('graceDays').addEventListener('change', updateAllCards);
+
+      updateExportCodes();
+      updateWrappedBridge();
     });
   </script>
 </body>

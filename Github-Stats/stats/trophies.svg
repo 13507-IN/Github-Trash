@@ -56,7 +56,7 @@
       <text x="52" y="93" fill="#f59e0b" class="trophy-tier">GOLD</text>
 
       <!-- Stat Value -->
-      <text x="52" y="110" class="trophy-stat">48 Days</text>
+      <text x="52" y="110" class="trophy-stat">49 Days</text>
     </g>
 
     <!-- Trophy 2 -->
@@ -83,7 +83,7 @@
       <text x="52" y="93" fill="#f59e0b" class="trophy-tier">GOLD</text>
 
       <!-- Stat Value -->
-      <text x="52" y="110" class="trophy-stat">1,484</text>
+      <text x="52" y="110" class="trophy-stat">1,485</text>
     </g>
 
     <!-- Trophy 3 -->

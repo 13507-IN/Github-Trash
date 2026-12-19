@@ -91,7 +91,7 @@
     <!-- Quick Micro Badges -->
     <g transform="translate(0, 114)">
       <text x="0" y="14" font-family="'JetBrains Mono', monospace" font-size="11" fill="#8b949e">
-        Top Skill: <tspan font-weight="700" fill="#58a6ff">JavaScript</tspan> • Tier: <tspan font-weight="700" fill="#10b981">⭐ Senior Production Engineer</tspan>
+        Top Skill: <tspan font-weight="700" fill="#58a6ff">JavaScript</tspan> • Tier: <tspan font-weight="700" fill="#10b981">🚀 Principal / Staff Architect</tspan>
       </text>
     </g>
   </g>
@@ -103,8 +103,8 @@
       <rect x="0" y="0" width="248" height="42" rx="10" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
       <text x="14" y="26" font-size="16">🔥</text>
       <text x="42" y="18" class="stat-chip-title">CURRENT STREAK</text>
-      <text x="42" y="34" class="stat-chip-val">56 Days</text>
-      <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#8b949e">Max: 56d</text>
+      <text x="42" y="34" class="stat-chip-val">57 Days</text>
+      <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#8b949e">Max: 57d</text>
     </g>
 
     <!-- Chip 2: Total Commits -->
@@ -121,7 +121,7 @@
       <rect x="0" y="0" width="248" height="42" rx="10" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
       <text x="14" y="26" font-size="16">💎</text>
       <text x="42" y="18" class="stat-chip-title">ESTIMATED ASSET EQUITY</text>
-      <text x="42" y="34" class="stat-chip-val" fill="#10b981">$74,750</text>
+      <text x="42" y="34" class="stat-chip-val" fill="#10b981">$75,000</text>
       <text x="236" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#58a6ff">18 ⭐</text>
     </g>
   </g>

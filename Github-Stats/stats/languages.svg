@@ -21,7 +21,7 @@
     </mask>
     <rect x="0" y="0" width="435" height="8" rx="4" fill="#21262d" />
     <g mask="url(#bar-mask)">
-      <rect x="0" y="0" width="166.605" height="8" fill="#f1e05a" /><rect x="166.605" y="0" width="156.6" height="8" fill="#3178c6" /><rect x="323.205" y="0" width="37.41" height="8" fill="#3572A5" /><rect x="360.615" y="0" width="35.669999999999995" height="8" fill="#e34c26" /><rect x="396.285" y="0" width="26.535" height="8" fill="#663399" /><rect x="422.82000000000005" y="0" width="10.44" height="8" fill="#4F5D95" />
+      <rect x="0" y="0" width="167.04" height="8" fill="#f1e05a" /><rect x="167.04" y="0" width="156.6" height="8" fill="#3178c6" /><rect x="323.64" y="0" width="37.41" height="8" fill="#3572A5" /><rect x="361.04999999999995" y="0" width="35.669999999999995" height="8" fill="#e34c26" /><rect x="396.71999999999997" y="0" width="26.535" height="8" fill="#663399" /><rect x="423.255" y="0" width="10.44" height="8" fill="#4F5D95" />
     </g>
   </g>
 
@@ -33,7 +33,7 @@
         <g transform="translate(0, 0)">
           <circle cx="5" cy="5" r="5" fill="#f1e05a" />
           <text x="20" y="9" class="lang-name">JavaScript</text>
-          <text x="145" y="9" class="lang-pct">38.3%</text>
+          <text x="145" y="9" class="lang-pct">38.4%</text>
         </g>
         <g transform="translate(0, 26)">
           <circle cx="5" cy="5" r="5" fill="#3178c6" />
